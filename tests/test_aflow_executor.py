@@ -29,10 +29,9 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
         env = InteractiveWorkflowEnv(problem="What is 2+2?")
         prompt_builder = create_prompt_builder(compact=False)
         generate_fn = create_vllm_generate_fn(self.config)
+        prompt = prompt_builder.build_initial_prompt(problem, problem_type)
         while True:
-            response = generate_fn(
-                prompt_builder.build_initial_prompt(problem, problem_type)
-            )
+            response = generate_fn(prompt + env.get_current_state())
             feedback, success, active = env.step(response)
             if not active:
                 break
