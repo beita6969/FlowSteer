@@ -33,6 +33,7 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
         response = generate_fn(prompt)
         _, _, _ = env.step(response)
         final_dsl = env.get_dsl()
+        print(f"DSL: {final_dsl}")
         workflow_code, _, _ = self.workflow_generator.generate(final_dsl)
         print(workflow_code)
         results = await self.aflow_executor.execute_workflow(
