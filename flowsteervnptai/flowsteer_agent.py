@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import Callable, cast
 
 from flowsteervnptai.entity.flowsteer_input import CodeTaskMeta, FlowSteerInput
+from flowsteervnptai.entity.flowsteer_output import FlowSteerOutput
 from flowsteervnptai.format_utils import sanitize_feedback
 from src.aflow_executor import AFlowExecutor
 from src.interactive.prompt_templates import InteractivePromptBuilder
@@ -82,7 +83,7 @@ class FlowSteerAgent:
 
         return pred_obj
 
-    def build_workflow(self, input: FlowSteerInput):
+    def build_workflow(self, input: FlowSteerInput) -> FlowSteerOutput:
         executor = self._create_executor(input)
         env = self._create_env(input, executor)
         prompt = self.prompt_builder.build_initial_prompt(
@@ -169,4 +170,6 @@ class FlowSteerAgent:
 
         pred_obj = self._processing_pred_obj(final_answer)
 
-        return {"pred_obj": pred_obj, "dsl": final_dsl, "rounds_used": rounds_used}
+        return FlowSteerOutput(
+            pred_obj=str(pred_obj), dsl=final_dsl, rounds_used=rounds_used
+        )
