@@ -30,13 +30,10 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
         prompt_builder = create_prompt_builder(compact=False)
         generate_fn = create_vllm_generate_fn(self.config)
         prompt = prompt_builder.build_initial_prompt(problem, problem_type)
-        while True:
-            response = generate_fn(prompt + env.get_current_state())
-            feedback, success, active = env.step(response)
-            if not active:
-                break
+        response = generate_fn(prompt)
+        _, _, _ = env.step(response)
         final_dsl = env.get_dsl()
-        workflow_code, is_valid, error = self.workflow_generator.generate(final_dsl)
+        workflow_code, _, _ = self.workflow_generator.generate(final_dsl)
         print(workflow_code)
         results = await self.aflow_executor.execute_workflow(
             problem=problem, problem_type="math", workflow_code=workflow_code
