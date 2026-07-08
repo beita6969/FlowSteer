@@ -24,7 +24,7 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
         self.workflow_generator = WorkflowCodeGenerator(problem_type="math")
 
     async def test_execute_workflow(self):
-        problem = "Write me a palindrome function."
+        problem = "Write me a palindrome function in Python."
         problem_type = "code"
         env = InteractiveWorkflowEnv(problem=problem)
         prompt_builder = create_prompt_builder(compact=False)
