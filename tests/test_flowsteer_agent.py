@@ -1,0 +1,49 @@
+import json
+import unittest
+from pathlib import Path
+
+from eval_only import create_vllm_generate_fn, load_config
+from flowsteervnptai.dataloader.local_dataloader import LocalDataloader
+from flowsteervnptai.flowsteer_agent import FlowSteerAgent
+from src.aflow_executor import AFlowExecutor
+from src.interactive.prompt_templates import create_prompt_builder
+
+
+class TestFlowSteerAgent(unittest.TestCase):
+    def setUp(self) -> None:
+        config = load_config("config/training_interactive.yaml")
+        aflow_executor = AFlowExecutor(
+            llm_config_path=config.get("aflow_config_path", "config/aflow_llm.yaml"),
+            llm_model_name=config.get("aflow_executor_model", "gptoss120b"),
+            timeout=int(config.get("execution_timeout", 600) or 600),
+        )
+        generate_fn = create_vllm_generate_fn(config)
+        prompt_builder = create_prompt_builder(compact=False)
+        interactive_cfg = config.get("interactive_grpo", {}) or {}
+        max_rounds = int(interactive_cfg.get("max_rounds", 20))
+        finish_cfg = interactive_cfg.get("finish_constraints", {}) or {}
+        min_total_operators = finish_cfg.get("min_total_operators", 1)
+        require_checker = finish_cfg.get("require_checker", False)
+        require_structure = finish_cfg.get("require_structure", False)
+
+        self.agent = FlowSteerAgent(
+            aflow_executor=aflow_executor,
+            generate_fn=generate_fn,
+            prompt_builder=prompt_builder,
+            max_rounds=max_rounds,
+            min_total_operators=min_total_operators,
+            require_checker=require_checker,
+            require_structure=require_structure,
+            num_workers=4,
+        )
+
+        self.dataloader = LocalDataloader(data_path=Path("data/train/train_12k.jsonl"))
+
+    def test_build_workflow(self):
+        inputs = self.dataloader.load()
+        results = self.agent.build_workflow(inputs[0])
+        print(json.dumps(results, indent=2))
+
+
+if __name__ == "__main__":
+    unittest.main()

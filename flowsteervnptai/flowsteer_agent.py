@@ -168,3 +168,5 @@ class FlowSteerAgent:
             final_dsl = env.get_dsl() if hasattr(env, "get_dsl") else ""
 
         pred_obj = self._processing_pred_obj(final_answer)
+
+        return {"pred_obj": pred_obj, "dsl": final_dsl, "rounds_used": rounds_used}
