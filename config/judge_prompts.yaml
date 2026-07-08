@@ -6,9 +6,9 @@ generated_date: "2025-11-23"
 
 # Global configuration
 global:
-  model: "gpt-oss-120b"  # LLM Judge model
-  temperature: 0.0       # Deterministic output
-  max_tokens: 200        # Maximum generation length
+  model: "gpt-oss-120b" # LLM Judge model
+  temperature: 0.0 # Deterministic output
+  max_tokens: 200 # Maximum generation length
 
   # Common output format requirement
   output_format: |
@@ -28,7 +28,7 @@ gsm8k:
   # Answer extraction strategy
   answer_extraction:
     priority:
-      - "Number after ####"  # GSM8K standard format
+      - "Number after ####" # GSM8K standard format
       - "Content in \\boxed{}"
       - "Last number"
 
@@ -36,7 +36,7 @@ gsm8k:
       - regex: "####\\s*(-?\\d+\\.?\\d*)"
         description: "GSM8K standard answer format"
       - regex: "<<([^>]+)>>"
-        action: "ignore"  # Ignore intermediate calculation markers
+        action: "ignore" # Ignore intermediate calculation markers
         description: "Intermediate calculation steps, not final answer"
 
   # Judge prompt
@@ -80,7 +80,7 @@ math:
   # Answer extraction strategy
   answer_extraction:
     priority:
-      - "meta.short_answer field"  # Prefer standardized answer
+      - "meta.short_answer field" # Prefer standardized answer
       - "Content in \\boxed{}"
       - "LaTeX expression"
 
@@ -130,15 +130,15 @@ math:
 # HumanEval Dataset Configuration
 # ============================================
 humaneval:
-  enabled: false  # Disable LLM Judge, use test execution
+  enabled: false # Disable LLM Judge, use test execution
   description: "HumanEval - Python programming tasks"
 
-  evaluation_method: "test_execution"  # Use test case execution
+  evaluation_method: "test_execution" # Use test case execution
 
   # Test execution configuration
   test_execution:
-    timeout: 5.0  # seconds
-    max_memory: 512  # MB
+    timeout: 5.0 # seconds
+    max_memory: 512 # MB
     sandbox: true
 
   # Only use LLM Judge when test cases are missing
@@ -165,7 +165,7 @@ humaneval:
 # MBPP Dataset Configuration
 # ============================================
 mbpp:
-  enabled: false  # Disable LLM Judge, use test execution
+  enabled: false # Disable LLM Judge, use test execution
   description: "Mostly Basic Python Problems"
 
   evaluation_method: "test_execution"
@@ -245,7 +245,7 @@ hotpotqa:
   # Answer normalization
   answer_normalization:
     - lowercase: true
-    - remove_articles: true  # a, an, the
+    - remove_articles: true # a, an, the
     - remove_punctuation: true
     - trim_whitespace: true
 
@@ -388,11 +388,11 @@ dataset_mapping:
     math: "math"
     humaneval: "humaneval"
     mbpp: "mbpp"
-    bigcodebench: "humaneval"     # Use humaneval config
-    mbppplus: "mbpp"              # Use mbpp config
-    humanevalplus: "humaneval"    # Use humaneval config
-    code_exercises: "code_llm_judge"  # No test cases, use LLM Judge
-    code_llm_judge: "code_llm_judge"  # Dedicated Code LLM Judge
+    bigcodebench: "humaneval" # Use humaneval config
+    mbppplus: "mbpp" # Use mbpp config
+    humanevalplus: "humaneval" # Use humaneval config
+    code_exercises: "code_llm_judge" # No test cases, use LLM Judge
+    code_llm_judge: "code_llm_judge" # Dedicated Code LLM Judge
     hotpotqa: "hotpotqa"
     squad_v2: "squad_v2"
     commonsenseqa: "commonsenseqa"
@@ -404,8 +404,7 @@ dataset_mapping:
 evaluation_strategy:
   # Priority: source > problem_type > default
 
-  priority:
-    1. "Check source field in sample"
+  priority: 1. "Check source field in sample"
     2. "If source matches dataset_mapping, use corresponding config"
     3. "Otherwise, use default config based on problem_type"
     4. "If nothing matches, use global config"
@@ -444,15 +443,15 @@ monitoring:
 
   # Record performance for each Judge
   metrics:
-    - "judge_call_count"  # Call count
-    - "judge_success_rate"  # Success parse rate
-    - "judge_latency"  # Latency
-    - "agreement_with_fallback"  # Agreement with fallback method
+    - "judge_call_count" # Call count
+    - "judge_success_rate" # Success parse rate
+    - "judge_latency" # Latency
+    - "agreement_with_fallback" # Agreement with fallback method
 
   # Debug sampling
   debug_sampling:
     enabled: true
-    sample_rate: 0.1  # 10% of judgments log detailed info
+    sample_rate: 0.1 # 10% of judgments log detailed info
 
 # ============================================
 # Testing and Validation
@@ -463,24 +462,24 @@ testing:
     - name: "GSM8K #### extraction"
       prediction: "So the answer is 24 cookies."
       ground_truth: "Natalia sold 48/2 = <<48/2=24>>24...\\n#### 72"
-      expected: false  # 24 != 72
+      expected: false # 24 != 72
 
     - name: "Math LaTeX equivalence"
       prediction: "\\boxed{0.5}"
       ground_truth: "The answer is \\frac{1}{2}"
-      expected: true  # 0.5 = 1/2
+      expected: true # 0.5 = 1/2
 
     - name: "HotpotQA option inference forbidden"
       prediction: "E"
       ground_truth: "might dream"
-      expected: false  # Forbidden to infer E=might dream
+      expected: false # Forbidden to infer E=might dream
 
     - name: "HotpotQA option text match"
       prediction: "might dream"
       ground_truth: "E"
-      expected: true  # Text matches option content
+      expected: true # Text matches option content
 
     - name: "Code variable name difference"
       prediction: "WORD_TO_NUM = {'zero': 0}"
       ground_truth: "value_map = {'zero': 0}"
-      expected: "test_execution"  # Should execute test, not use Judge
+      expected: "test_execution" # Should execute test, not use Judge
