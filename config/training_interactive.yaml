@@ -112,7 +112,7 @@ num_gpus: 1
 # =====================================
 use_vllm_api: true
 vllm_base_url: "http://localhost:8003/v1"
-vllm_served_model_name: "Qwen3-8B"
+vllm_served_model_name: "flowsteer-adapter"
 enable_lora_sync: true
 
 # =====================================
