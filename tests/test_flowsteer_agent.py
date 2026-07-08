@@ -1,5 +1,6 @@
 import json
 import unittest
+from dataclasses import asdict
 from pathlib import Path
 
 from eval_only import create_vllm_generate_fn, load_config
@@ -42,7 +43,7 @@ class TestFlowSteerAgent(unittest.TestCase):
     def test_build_workflow(self):
         inputs = self.dataloader.load()
         results = self.agent.build_workflow(inputs[0])
-        print(json.dumps(results, indent=2))
+        print(json.dumps(asdict(results), indent=2))
 
 
 if __name__ == "__main__":
