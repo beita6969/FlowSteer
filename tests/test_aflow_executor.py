@@ -1,12 +1,6 @@
 import unittest
-from pathlib import Path
 
-from eval_only import create_vllm_generate_fn
-from flowsteervnptai.dataloader.local_dataloader import LocalDataloader
-from flowsteervnptai.entity.flowsteer_input import FlowSteerInput
 from src.aflow_executor import AFlowExecutor
-from src.interactive import create_prompt_builder
-from src.interactive.workflow_env import InteractiveWorkflowEnv
 from src.vllm_workflow_generator import WorkflowCodeGenerator
 from train_interactive import load_config
 
@@ -24,9 +18,13 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
         self.workflow_generator = WorkflowCodeGenerator(problem_type="math")
 
     async def test_execute_workflow(self):
-        problem = "What is 2 + 2 ?"
-        problem_type = "math"
-        dsl = "Plan -> [Custom, Programmer] -> ScEnsemble -> Review ? Revise : done"
+        problem = "Write me a MySQL query to select all in `users` table."
+        problem_type = "code"
+        # problem = "What is 2 + 2 ?"
+        # problem_type = "math"
+        # dsl = "Plan -> [Custom, Programmer] -> ScEnsemble -> Review ? Revise : done"
+        dsl = "Plan -> SQLWriter : done"
+        print(dsl)
         workflow_code, _, _ = self.workflow_generator.generate(dsl)
         print(workflow_code)
         results = await self.aflow_executor.execute_workflow(
