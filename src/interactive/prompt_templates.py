@@ -176,6 +176,7 @@ DO NOT output:
 - "unanswerable" (this is NOT a passage-based QA task)
 
 ONLY output the letter (a/b/c/d/e) that matches your calculated answer.""",
+"sql": "This is a SQL task. CRITICAL: (1) You MUST use the SQLGenerator operator to generate executable SQL code. Plan/Custom operators only produce text descriptions, NOT code. (2) For checking code correctness, use Verify operator. Recommended workflow: SQLGenerator -> (Verify ? SQLGenerator : done) -> Format",
 }
 
 

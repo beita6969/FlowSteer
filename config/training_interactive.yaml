@@ -135,7 +135,7 @@ aflow_operators:
     "Plan",
     "Aggregate",
     "Format",
-    "SQLWriter",
+    "SQLGenerator",
   ]
 aflow_operator_descriptions_path: "config/operator.json"
 execution_timeout: 600
