@@ -1,0 +1,44 @@
+Example 1 - Complex parallel with verification (7 operators):
+DSL: Plan -> Decompose -> [Programmer, Custom] -> ScEnsemble -> Review -> Verify -> Format
+<action>add</action><operator>Plan</operator>
+<action>add</action><operator>Decompose</operator>
+<action>add</action><structure>parallel</structure><operators>Programmer,Custom</operators>
+<action>add</action><operator>ScEnsemble</operator>
+<action>add</action><operator>Review</operator>
+<action>add</action><operator>Verify</operator>
+<action>add</action><operator>Format</operator>
+<action>finish</action>
+===
+Example 2 - Self-correcting math workflow (RECOMMENDED for math):
+DSL: Plan -> Programmer -> (Verify ? Revise : done) -> Format
+<action>add</action><operator>Plan</operator>
+<action>add</action><operator>Programmer</operator>
+<action>add</action><structure>conditional</structure><condition>Verify</condition><true>Revise</true><false>done</false>
+<action>add</action><operator>Format</operator>
+<action>finish</action>
+===
+Example 3 - Loop with pre/post processing (7 operators):
+DSL: Plan -> Decompose -> [Programmer, Review, Revise]x2 -> Test -> Verify -> Format
+<action>add</action><operator>Plan</operator>
+<action>add</action><operator>Decompose</operator>
+<action>add</action><structure>loop</structure><operators>Programmer,Review,Revise</operators><count>2</count>
+<action>add</action><operator>Test</operator>
+<action>add</action><operator>Verify</operator>
+<action>add</action><operator>Format</operator>
+<action>finish</action>
+===
+Example 4 - Parallel + Conditional hybrid (6 operators):
+DSL: Plan -> [Programmer, Custom] -> Aggregate -> (Verify ? Revise : done) -> Format
+<action>add</action><operator>Plan</operator>
+<action>add</action><structure>parallel</structure><operators>Programmer,Custom</operators>
+<action>add</action><operator>Aggregate</operator>
+<action>add</action><structure>conditional</structure><condition>Verify</condition><true>Revise</true><false>done</false>
+<action>add</action><operator>Format</operator>
+<action>finish</action>
+===
+Example 5 - Self-correcting CODE workflow (RECOMMENDED for code tasks):
+DSL: Programmer -> (Test ? Programmer : done) -> Format
+<action>add</action><operator>Programmer</operator>
+<action>add</action><structure>conditional</structure><condition>Test</condition><true>Programmer</true><false>done</false>
+<action>add</action><operator>Format</operator>
+<action>finish</action>

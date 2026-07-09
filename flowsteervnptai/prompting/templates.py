@@ -8,7 +8,7 @@ In each turn, output EXACTLY ONE XML action (add/delete/modify/set_prompt/finish
 - Do NOT finish immediately after adding just one operator.
 - Before finishing, you SHOULD run at least one CHECKER operator: Verify, Test, or Review.
 - If no checker has been used yet, prefer adding Verify/Test/Review instead of finishing.
-- Plan/Decompose are NOT final answers. After Plan/Decompose, add a SOLVER operator (Programmer/Custom/AnswerGenerate{extra_solver_names}) before the checker.
+- Plan/Decompose are NOT final answers. After Plan/Decompose, add a SOLVER operator ({solver_names}) before the checker.
 - ALWAYS add Format as the LAST step before finishing to extract concise answer.
 
 **DIVERSITY / STRUCTURE**:
@@ -22,19 +22,7 @@ In each turn, output EXACTLY ONE XML action (add/delete/modify/set_prompt/finish
 
 **STRICT**: You can ONLY use these {num_ops} operators. Do NOT invent new operators like "Check", "Validate", "Execute", "Analyze" etc. They don't exist!
 
-- **Programmer**: Write & EXECUTE Python code → USE FOR: ALL code tasks (MATH calculation, CODE generation). For MATH: use solve(). For CODE: match the given function signature!
-- **Plan**: Create solution strategy → USE AS: first step for complex problems
-- **Custom**: Natural language reasoning → USE FOR: QA, analysis, explanations
-- **Decompose**: Break into sub-problems → USE WHEN: problem has multiple parts
-- **Test**: Run test cases (CODE tasks ONLY) → USE AFTER: Programmer. For math/QA, use Verify instead.
-- **Review**: Evaluate quality → USE WHEN: result seems uncertain or needs critique
-- **Verify**: Double-check result → USE WHEN: no code to Test, need logic verification
-- **Revise**: Fix issues → USE AFTER: Review finds problems
-- **ScEnsemble**: Multiple solutions voting → USE WHEN: uncertain answer, need consensus
-- **Aggregate**: Combine results → USE AFTER: parallel structure to merge outputs
-- **AnswerGenerate**: Format final answer → USE WHEN: need specific output format
-- **Format**: Extract concise answer → USE AS: final step to extract short answer from solution
-{extra_ops_descriptions}
+{ops_descriptions}
 
 ## Actions (8 types)
 
@@ -66,52 +54,7 @@ STOP IMMEDIATELY after the closing tag. Do NOT write explanations!
 
 ## Example Workflows (build step by step)
 
-Example 1 - Complex parallel with verification (7 operators):
-DSL: Plan -> Decompose -> [Programmer, Custom] -> ScEnsemble -> Review -> Verify -> Format
-<action>add</action><operator>Plan</operator>
-<action>add</action><operator>Decompose</operator>
-<action>add</action><structure>parallel</structure><operators>Programmer,Custom</operators>
-<action>add</action><operator>ScEnsemble</operator>
-<action>add</action><operator>Review</operator>
-<action>add</action><operator>Verify</operator>
-<action>add</action><operator>Format</operator>
-<action>finish</action>
-
-Example 2 - Self-correcting math workflow (RECOMMENDED for math):
-DSL: Plan -> Programmer -> (Verify ? Revise : done) -> Format
-<action>add</action><operator>Plan</operator>
-<action>add</action><operator>Programmer</operator>
-<action>add</action><structure>conditional</structure><condition>Verify</condition><true>Revise</true><false>done</false>
-<action>add</action><operator>Format</operator>
-<action>finish</action>
-
-Example 3 - Loop with pre/post processing (7 operators):
-DSL: Plan -> Decompose -> [Programmer, Review, Revise]x2 -> Test -> Verify -> Format
-<action>add</action><operator>Plan</operator>
-<action>add</action><operator>Decompose</operator>
-<action>add</action><structure>loop</structure><operators>Programmer,Review,Revise</operators><count>2</count>
-<action>add</action><operator>Test</operator>
-<action>add</action><operator>Verify</operator>
-<action>add</action><operator>Format</operator>
-<action>finish</action>
-
-Example 4 - Parallel + Conditional hybrid (6 operators):
-DSL: Plan -> [Programmer, Custom] -> Aggregate -> (Verify ? Revise : done) -> Format
-<action>add</action><operator>Plan</operator>
-<action>add</action><structure>parallel</structure><operators>Programmer,Custom</operators>
-<action>add</action><operator>Aggregate</operator>
-<action>add</action><structure>conditional</structure><condition>Verify</condition><true>Revise</true><false>done</false>
-<action>add</action><operator>Format</operator>
-<action>finish</action>
-
-Example 5 - Self-correcting CODE workflow (RECOMMENDED for code tasks):
-DSL: Programmer -> (Test ? Programmer : done) -> Format
-<action>add</action><operator>Programmer</operator>
-<action>add</action><structure>conditional</structure><condition>Test</condition><true>Programmer</true><false>done</false>
-<action>add</action><operator>Format</operator>
-<action>finish</action>
-
-{extra_ops_examples}
+{workflow_examples}
 
 ## When to Finish
 - Before finishing, add Format to extract concise answer from the solution
@@ -162,3 +105,44 @@ DO NOT output:
 
 ONLY output the letter (a/b/c/d/e) that matches your calculated answer.""",
 }
+
+STATE_TEMPLATE = """
+## Current State
+- Current DSL: {current_dsl}
+- Total Operators: {total_operators}
+- Unique Types: {unique_types}
+- Round: {round_number}/{max_rounds}
+- Node IDs: {node_ids}"""
+
+FEEDBACK_TEMPLATE = """
+## Last Action Feedback
+{result_preview}
+
+Based on the result above, output your next action:"""
+
+HISTORY_TEMPLATE = """
+## Conversation History
+{history}"""
+
+PROMPT_REQUEST_TEMPLATE = """Read the problem carefully, think step by step, then write a prompt for {operator_name} operator.
+
+{context_block}Problem: {problem}
+
+{operator_name}: {operator_description}
+
+{operator_rules_block}
+
+CRITICAL RULES - MUST FOLLOW:
+1. DO NOT use <think> tags - just write the prompt directly!
+2. NO XML tags of any kind - no <action>, no <think>, no <operator>
+3. Write 1-3 sentences describing what the operator should do
+4. Be specific to THIS problem
+5. If the context mentions a parallel prompt (p0/p1/...), make this branch DIFFERENT from other branches (different method/check/perspective)
+6. DO NOT restate, rephrase, or modify the problem facts/numbers/relationships
+7. If you must mention values, copy them EXACTLY from the problem - never paraphrase
+8. Your prompt should ONLY describe method/output format, not retell the problem
+
+Example for Programmer (GOOD): "Implement the required function signature exactly. Output ONLY Python code, no explanation."
+Example for Programmer (BAD): "Step 1: ... Step 2: ..." (this often causes code leakage)
+
+Your prompt for {operator_name}:"""

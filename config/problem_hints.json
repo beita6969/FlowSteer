@@ -1,0 +1,9 @@
+{
+    "default": "Think step by step. Break down the problem, solve each part carefully, then combine for the final answer.",
+    "qa": "This is a QA (question answering) task. Think step by step before giving your final answer.",
+    "math": "This is a MATH task. IMPORTANT: Solve step by step. Show your work for each calculation. Double-check arithmetic before giving the final answer.",
+    "code": "This is a CODE task. CRITICAL: (1) You MUST use the Programmer operator to generate executable Python code. Plan/Custom operators only produce text descriptions, NOT code. (2) For checking code correctness, use TEST operator (not Verify). Test runs actual test cases. Recommended workflow: Programmer -> (Test ? Programmer : done) -> Format",
+    "humaneval": "This is a CODE task (HumanEval). CRITICAL: (1) You MUST use the Programmer operator to generate executable Python code. Do NOT use Plan/Custom alone - they cannot produce code. (2) Use TEST operator (not Verify) to check code. Recommended: Programmer -> (Test ? Programmer : done) -> Format",
+    "mbpp": "This is a CODE task (MBPP). CRITICAL: (1) You MUST use the Programmer operator to generate executable Python code. Do NOT use Plan/Custom alone - they cannot produce code. (2) Use TEST operator (not Verify) to check code. Recommended: Programmer -> (Test ? Programmer : done) -> Format",
+    "mathqa_mc": "This is a MULTIPLE-CHOICE math question with options (a, b, c, d, e).\nCRITICAL INSTRUCTIONS:\n1. Solve the math problem step by step\n2. Calculate the exact numerical answer\n3. Compare your answer to ALL options and find the matching one\n4. Your FINAL answer MUST be a SINGLE LETTER: a, b, c, d, or e\n\nDO NOT output:\n- The numerical value\n- The option text\n- Explanations in the final answer\n- \"unanswerable\" (this is NOT a passage-based QA task)\n\nONLY output the letter (a/b/c/d/e) that matches your calculated answer."
+}
