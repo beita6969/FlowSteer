@@ -87,7 +87,7 @@ class VLLMWorkflowGenerator:
             print(f"  ⚠️  GPUCUDA")
 
     def _load_operator_descriptions(self, descriptions_path: Optional[str]) -> Dict:
-        """AFlow"""
+        """Load operator descriptions from disk or return defaults"""
         if descriptions_path and Path(descriptions_path).exists():
             with open(descriptions_path, "r") as f:
                 return json.load(f)

@@ -1,6 +1,7 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, cast
 
+from flowsteervnptai.entity.extra_operator import ExtraOperator
 from flowsteervnptai.entity.flowsteer_input import CodeTaskMeta, FlowSteerInput
 from flowsteervnptai.entity.flowsteer_output import FlowSteerOutput
 from flowsteervnptai.format_utils import sanitize_feedback
@@ -22,6 +23,7 @@ class FlowSteerAgent:
     min_total_operators: int = 1
     require_checker: bool = False
     require_structure: bool = False
+    extra_operators: list[ExtraOperator] | None = None
 
     def _build_executor_kwards(self, input: FlowSteerInput) -> dict:
         """Build arguments for executor"""
@@ -87,7 +89,7 @@ class FlowSteerAgent:
         executor = self._create_executor(input)
         env = self._create_env(input, executor)
         prompt = self.prompt_builder.build_initial_prompt(
-            input.problem, input.problem_type
+            input.problem, input.problem_type, self.extra_operators
         )
 
         rounds_used = 0

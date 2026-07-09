@@ -1,6 +1,9 @@
 from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field
 
+from flowsteervnptai.entity.extra_operator import ExtraOperator
+from flowsteervnptai.prompting.parsing import parse_system_prompt
+
 
 @dataclass
 class PromptConfig:
@@ -205,11 +208,13 @@ class InteractivePromptBuilder:
     def build_system_prompt(
         self,
         problem_type: str = "default",
+        extra_operators: list[ExtraOperator] | None = None,
     ) -> str:
+        prompt = parse_system_prompt(extra_operators)
         hint = get_problem_type_hint(problem_type)
         if hint:
-            return f"{SYSTEM_PROMPT}\n\n{hint}"
-        return SYSTEM_PROMPT
+            return f"{prompt}\n\n{hint}"
+        return prompt
 
     def build_user_prompt(
         self,
@@ -219,11 +224,11 @@ class InteractivePromptBuilder:
         unique_types: int = 0,
         round_number: int = 1,
         max_rounds: int = 15,
-        node_ids: List[str] = None,
+        node_ids: List[str] | None = None,
         last_success: Optional[bool] = None,
         last_result: str = "",
         last_message: str = "",
-        history: List[Dict] = None,
+        history: List[Dict] | None = None,
     ) -> str:
         parts = []
 
@@ -264,8 +269,9 @@ class InteractivePromptBuilder:
         self,
         problem: str,
         problem_type: str = "default",
+        extra_operators: list[ExtraOperator] | None = None
     ) -> str:
-        system = self.build_system_prompt(problem_type)
+        system = self.build_system_prompt(problem_type, extra_operators)
         user = self.build_user_prompt(
             problem=problem,
             round_number=1,
