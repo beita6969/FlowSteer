@@ -1810,6 +1810,9 @@ class Aggregate(Operator):
 
 
 class SQLGenerator(Operator):
+    def __init__(self, llm, name: str = "SQLGenerator"):
+        super().__init__(llm, name)
+
     async def __call__(
         self, problem: str, analysis: str = "None", instruction: str = ""
     ) -> Dict[str, str]:
