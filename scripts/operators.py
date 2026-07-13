@@ -1809,6 +1809,36 @@ class Aggregate(Operator):
         return response
 
 
+class SQLGenerator(Operator):
+    async def __call__(
+        self, problem: str, analysis: str = "None", instruction: str = ""
+    ) -> Dict[str, str]:
+        """Generate and execute code with retry logic
+
+        v19:  instruction  Qwen  custom_prompt
+        """
+        problem = _ensure_str(problem)
+        analysis = _ensure_str(analysis) if analysis and analysis != "None" else "None"
+        instruction = (
+            _ensure_str(instruction)
+            if instruction
+            else "Return only SQL query without any comments nor explanation"
+        )
+
+        if OPERATOR_DEBUG:
+            problem_preview = problem[:200] + "..." if len(problem) > 200 else problem
+            logger.debug(f"[SQLGenerator] :")
+            logger.debug(f"  problem: {problem_preview}")
+            logger.debug(f"  analysis: {analysis[:100] if analysis else 'None'}")
+            logger.debug(
+                f"  instruction: {instruction[:100] if instruction else 'None'}"
+            )  # v19
+
+        return {
+            "code": self.llm(problem),
+        }
+
+
 # Export all operators
 __all__ = [
     "Operator",
@@ -1827,4 +1857,5 @@ __all__ = [
     "Verify",
     "Plan",
     "Aggregate",
+    "SQLGenerator",
 ]
