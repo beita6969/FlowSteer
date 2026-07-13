@@ -42,3 +42,11 @@ DSL: Programmer -> (Test ? Programmer : done) -> Format
 <action>add</action><structure>conditional</structure><condition>Test</condition><true>Programmer</true><false>done</false>
 <action>add</action><operator>Format</operator>
 <action>finish</action>
+===
+Example 6 - Self-correcting SQL workflow (RECOMMENDED for sql tasks):
+DSL: Plan -> SQLGenerator -> Verify ? SQLGenerator -> Format
+<action>add</action><operator>Plan</operator>
+<action>add</action><operator>SQLGenerator</operator>
+<action>add</action><structure>conditional</structure><condition>Verify</condition><true>SQLGenerator</true><false>done</false>
+<action>add</action><operator>Format</operator>
+<action>finish</action>
