@@ -30,7 +30,6 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
         # problem_type = "math"
         # dsl = "Plan -> [Custom, Programmer] -> ScEnsemble -> Review ? Revise : done"
         dsl = "Plan -> SQLGenerator : done"
-        print(dsl)
         workflow_code, _, _ = self.workflow_generator.generate(dsl)
         print(workflow_code)
         results = await self.aflow_executor.execute_workflow(
