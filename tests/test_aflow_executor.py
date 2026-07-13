@@ -24,9 +24,7 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_execute_workflow(self):
-        problem = (
-            "Write me a SQLite query to count the number of customers in each country"
-        )
+        problem = "Write me a SQLite query to count the number of customers in each country in database `northwind.db`"
         problem_type = "sql"
         dsl = "Plan -> SQLGenerator -> Format"
         workflow_code, _, _ = self.workflow_generator.generate(dsl)
