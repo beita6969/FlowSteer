@@ -52,6 +52,7 @@ from scripts.operator_analysis import (
     ReviewOp,
     ReviseOp,
     ScEnsembleOp,
+    SQLGenerateOp,
     VerifyOp,
 )
 from scripts.prompts.prompt import (
@@ -1842,8 +1843,6 @@ class SQLGenerator(Operator):
             logger.debug(
                 f"  instruction: {instruction[:100] if instruction else 'None'}"
             )  # v19
-
-        from operator_analysis import SQLGenerateOp
 
         data: SQLGenerateOp = await self._fill_node(
             op_class=SQLGenerateOp, prompt=problem
