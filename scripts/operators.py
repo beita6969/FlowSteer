@@ -1820,6 +1820,8 @@ class SQLGenerator(Operator):
 
         v19:  instruction  Qwen  custom_prompt
         """
+        print("=== SQLGenerator input ===")
+        print(input)
         problem = _ensure_str(input)
         analysis = _ensure_str(analysis) if analysis and analysis != "None" else "None"
         instruction = (

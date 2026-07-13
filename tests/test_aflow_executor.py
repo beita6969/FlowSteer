@@ -24,7 +24,7 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_execute_workflow(self):
-        problem = "Write me a MySQL query to select all in `revenue` table."
+        problem = "Write me a SQLite query to select all in `revenue` table."
         problem_type = "code"
         # problem = "What is 2 + 2 ?"
         # problem_type = "math"
