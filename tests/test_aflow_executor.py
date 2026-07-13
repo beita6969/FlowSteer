@@ -25,7 +25,7 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
 
     async def test_execute_workflow(self):
         problem = "Dưới đây là mô tả cơ sở dữ liệu Northwind:\n"
-        with open("data/northwind-desc.md", "r") as f:
+        with open("env-data/northwind-desc.md", "r") as f:
             problem += f.read()
         problem += "\nViết cho tôi câu lệnh SQLite để tính tổng số tiền của từng đơn hàng trong bộ dữ liệu `northwind.db`"
         problem_type = "sql"
