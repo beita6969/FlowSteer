@@ -110,7 +110,7 @@
     "is_solver": true,
     "signature": {
       "inputs": ["problem"],
-      "output": "SQL query and the queried results",
+      "output": "output",
       "output_type": "str",
       "accepts_list": true,
       "has_result": true
