@@ -1814,13 +1814,13 @@ class SQLGenerator(Operator):
         super().__init__(llm, name)
 
     async def __call__(
-        self, problem: str, analysis: str = "None", instruction: str = ""
+        self, input: str, analysis: str = "None", instruction: str = ""
     ) -> Dict[str, str]:
         """Generate and execute code with retry logic
 
         v19:  instruction  Qwen  custom_prompt
         """
-        problem = _ensure_str(problem)
+        problem = _ensure_str(input)
         analysis = _ensure_str(analysis) if analysis and analysis != "None" else "None"
         instruction = (
             _ensure_str(instruction)
