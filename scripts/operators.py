@@ -1844,8 +1844,10 @@ class SQLGenerator(Operator):
                 f"  instruction: {instruction[:100] if instruction else 'None'}"
             )  # v19
 
-        data = await self._fill_node(op_class=SQLGenerateOp, prompt=problem)
-        print(data)
+        import json
+
+        data = await self.llm(instruction + "\n" + problem)
+        data = json.loads(data)
         sql, db = data["sql"], data["database"]
         output = self._execute_query(sql, db)
 
