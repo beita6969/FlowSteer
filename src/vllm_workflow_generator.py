@@ -1672,6 +1672,7 @@ class WorkflowDSLParser:
                 op = re.sub(r"^[<>/\s]+", "", op)
                 op = op.strip()
                 if op not in self.VALID_OPERATORS:
+                    print(op, self.VALID_OPERATORS)
                     return {"valid": False, "error": f"operator: {op}", "stages": []}
 
                 stages.append({"type": "single", "operators": [op]})
