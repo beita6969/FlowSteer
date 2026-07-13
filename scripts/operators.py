@@ -1846,7 +1846,7 @@ class SQLGenerator(Operator):
         from operator_analysis import SQLGenerateOp
 
         data: SQLGenerateOp = await self._fill_node(
-            prompt=problem, op_class=SQLGenerateOp
+            op_class=SQLGenerateOp, prompt=problem
         )
 
         sql, db = data.sql, data.database
