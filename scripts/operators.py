@@ -1838,7 +1838,7 @@ class SQLGenerator(Operator):
             )  # v19
 
         return {
-            "code": self.llm(problem),
+            "code": await self.llm(problem),
         }
 
 
