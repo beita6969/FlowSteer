@@ -1845,7 +1845,7 @@ class SQLGenerator(Operator):
             )  # v19
 
         data = await self._fill_node(op_class=SQLGenerateOp, prompt=problem)
-
+        print(data)
         sql, db = data["sql"], data["database"]
         output = self._execute_query(sql, db)
 
