@@ -4,16 +4,18 @@ AFlowasync_llm
 AFlow/scripts/async_llm.py
 Formattercall_with_format()
 """
-import os
+
 import asyncio
-import yaml
 import hashlib
+import os
 import threading
 from collections import OrderedDict
-from typing import Dict, Any, Optional, List, TYPE_CHECKING
 from dataclasses import dataclass, field
-from openai import AsyncOpenAI
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
+
 import httpx
+import yaml
+from openai import AsyncOpenAI
 
 if TYPE_CHECKING:
     from scripts.formatter import BaseFormatter
@@ -31,6 +33,7 @@ _GLOBAL_LLM_CACHE_STATS: Optional[Dict[str, int]] = None
 @dataclass
 class LLMConfig:
     """LLM"""
+
     api_type: str = "openai"
     base_url: str = "https://api.openai.com/v1"
     api_key: str = ""
@@ -42,39 +45,39 @@ class LLMConfig:
 
     def __post_init__(self):
         if self.api_key == "${OPENAI_API_KEY}" or not self.api_key:
-            self.api_key = os.environ.get('OPENAI_API_KEY', 'sk-dummy')
+            self.api_key = os.environ.get("OPENAI_API_KEY", "sk-dummy")
 
 
 @dataclass
 class LLMsConfig:
     """LLM"""
+
     models: Dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_yaml(cls, yaml_path: str) -> 'LLMsConfig':
+    def from_yaml(cls, yaml_path: str) -> "LLMsConfig":
         """YAML"""
-        with open(yaml_path, 'r') as f:
+        with open(yaml_path, "r") as f:
             data = yaml.safe_load(f)
 
         models = {}
-        for name, config in data.get('models', {}).items():
-            api_key = config.get('api_key', '')
+        for name, config in data.get("models", {}).items():
+            api_key = config.get("api_key", "")
             if api_key == "${OPENAI_API_KEY}":
-                api_key = os.environ.get('OPENAI_API_KEY', '')
-            config['api_key'] = api_key
+                api_key = os.environ.get("OPENAI_API_KEY", "")
+            config["api_key"] = api_key
 
-
-            if config.get('base_urls'):
+            if config.get("base_urls"):
                 models[name] = config
             else:
                 models[name] = LLMConfig(
-                    api_type=config.get('api_type', 'openai'),
-                    base_url=config.get('base_url', 'https://api.openai.com/v1'),
+                    api_type=config.get("api_type", "openai"),
+                    base_url=config.get("base_url", "https://api.openai.com/v1"),
                     api_key=api_key,
-                    model_name=config.get('model_name', name),
-                    temperature=config.get('temperature', 0.0),
-                    top_p=config.get('top_p', 1.0),
-                    max_tokens=config.get('max_tokens', 4096)
+                    model_name=config.get("model_name", name),
+                    temperature=config.get("temperature", 0.0),
+                    top_p=config.get("top_p", 1.0),
+                    max_tokens=config.get("max_tokens", 4096),
                 )
 
         return cls(models=models)
@@ -100,8 +103,12 @@ class AsyncLLM:
         self.top_p = top_p
         self.max_tokens = max_tokens
 
-        proxy_url = os.environ.get('ALL_PROXY') or os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
-        is_external_api = 'api.openai.com' in base_url or 'openai' in base_url.lower()
+        proxy_url = (
+            os.environ.get("ALL_PROXY")
+            or os.environ.get("HTTPS_PROXY")
+            or os.environ.get("https_proxy")
+        )
+        is_external_api = "api.openai.com" in base_url or "openai" in base_url.lower()
 
         if proxy_url and is_external_api:
             http_client = httpx.AsyncClient(
@@ -126,7 +133,12 @@ class AsyncLLM:
         self.total_calls = 0
 
         # Global LRU cache (optional; speeds up repeated AFlow operator calls)
-        self._cache_enabled = os.environ.get("AFLOW_LLM_CACHE", "0").strip() not in ("", "0", "false", "False")
+        self._cache_enabled = os.environ.get("AFLOW_LLM_CACHE", "0").strip() not in (
+            "",
+            "0",
+            "false",
+            "False",
+        )
         self._cache_max_items = int(os.environ.get("AFLOW_LLM_CACHE_MAX_ITEMS", "2048"))
 
         global _GLOBAL_LLM_CACHE_STATS
@@ -161,7 +173,7 @@ class AsyncLLM:
         prompt: str,
         system_prompt: Optional[str] = None,
         temperature: Optional[float] = None,
-        max_tokens: Optional[int] = None
+        max_tokens: Optional[int] = None,
     ) -> str:
         """LLM"""
         temp = temperature if temperature is not None else self.temperature
@@ -190,7 +202,10 @@ class AsyncLLM:
                 messages=messages,
                 temperature=temp,
                 top_p=self.top_p,
-                max_tokens=max_toks
+                max_tokens=max_toks,
+                extra_body={
+                    "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}
+                },
             )
 
             if response.usage:
@@ -218,7 +233,7 @@ class AsyncLLM:
         self,
         prompts: List[str],
         system_prompt: Optional[str] = None,
-        max_concurrent: int = 10
+        max_concurrent: int = 10,
     ) -> List[tuple]:
         """"""
         semaphore = asyncio.Semaphore(max_concurrent)
@@ -241,7 +256,7 @@ class AsyncLLM:
             "total_output_tokens": self.total_output_tokens,
             "total_tokens": self.total_input_tokens + self.total_output_tokens,
             "total_calls": self.total_calls,
-            "total_cost": 0.0
+            "total_cost": 0.0,
         }
 
     async def call_with_format(
@@ -250,22 +265,22 @@ class AsyncLLM:
         formatter: "BaseFormatter",
         system_prompt: Optional[str] = None,
         temperature: Optional[float] = None,
-        max_tokens: Optional[int] = None
+        max_tokens: Optional[int] = None,
     ) -> Dict[str, Any]:
         """
         FormatterLLM - AFlow
 
         Args:
-            prompt: 
+            prompt:
             formatter: FormatterXmlFormatter/CodeFormatter/TextFormatter
-            system_prompt: 
-            temperature: 
+            system_prompt:
+            temperature:
             max_tokens: token
 
         Returns:
 
         Raises:
-            FormatError: 
+            FormatError:
         """
         from scripts.formatter import FormatError
 
@@ -275,7 +290,7 @@ class AsyncLLM:
             formatted_prompt,
             system_prompt=system_prompt,
             temperature=temperature,
-            max_tokens=max_tokens
+            max_tokens=max_tokens,
         )
 
         is_valid, parsed = formatter.validate_response(response)
@@ -286,10 +301,7 @@ class AsyncLLM:
         return parsed
 
 
-def create_llm_instance(
-    config: Dict[str, Any],
-    **kwargs
-) -> AsyncLLM:
+def create_llm_instance(config: Dict[str, Any], **kwargs) -> AsyncLLM:
     """
     LLM - AFlow
 
@@ -311,17 +323,17 @@ def create_llm_instance(
         )
 
     if isinstance(config, str):
-        api_key = os.environ.get('OPENAI_API_KEY', 'sk-dummy')
+        api_key = os.environ.get("OPENAI_API_KEY", "sk-dummy")
         model_mapping = {
-            'gpt-oss-120b': 'gpt-4o-mini',
-            'gpt-4o': 'gpt-4o',
-            'gpt-4o-mini': 'gpt-4o-mini',
-            'gpt-3.5-turbo': 'gpt-3.5-turbo',
+            "gpt-oss-120b": "gpt-4o-mini",
+            "gpt-4o": "gpt-4o",
+            "gpt-4o-mini": "gpt-4o-mini",
+            "gpt-3.5-turbo": "gpt-3.5-turbo",
         }
-        model_name = model_mapping.get(config, 'gpt-4o-mini')
+        model_name = model_mapping.get(config, "gpt-4o-mini")
         return AsyncLLM(
             api_key=api_key,
-            base_url='https://api.openai.com/v1',
+            base_url="https://api.openai.com/v1",
             model=model_name,
             temperature=0.0,
             top_p=1.0,
@@ -329,15 +341,15 @@ def create_llm_instance(
             timeout=float(os.environ.get("AFLOW_LLM_TIMEOUT", "300") or 300),
         )
 
-    api_key = config.get('api_key', '')
+    api_key = config.get("api_key", "")
     if api_key == "${OPENAI_API_KEY}" or not api_key:
-        api_key = os.environ.get('OPENAI_API_KEY', 'sk-dummy')
+        api_key = os.environ.get("OPENAI_API_KEY", "sk-dummy")
 
-
-    base_urls = config.get('base_urls', None)
+    base_urls = config.get("base_urls", None)
     if base_urls:
         print(f"  🔄 : {len(base_urls)}")
         from src.optimized_async_llm import create_optimized_llm_instance
+
         return create_optimized_llm_instance(config)
 
     timeout = config.get("timeout", None)
@@ -346,21 +358,22 @@ def create_llm_instance(
 
     return AsyncLLM(
         api_key=api_key,
-        base_url=config.get('base_url', 'https://api.openai.com/v1'),
-        model=config.get('model_name', config.get('model', 'gpt-4o-mini')),
-        temperature=config.get('temperature', 0.0),
-        top_p=config.get('top_p', 1.0),
-        max_tokens=config.get('max_tokens', 4096),
+        base_url=config.get("base_url", "https://api.openai.com/v1"),
+        model=config.get("model_name", config.get("model", "gpt-4o-mini")),
+        temperature=config.get("temperature", 0.0),
+        top_p=config.get("top_p", 1.0),
+        max_tokens=config.get("max_tokens", 4096),
         timeout=float(timeout or 300.0),
     )
 
 
 if __name__ == "__main__":
+
     async def test():
         config = {
-            "api_key": os.environ.get('OPENAI_API_KEY'),
+            "api_key": os.environ.get("OPENAI_API_KEY"),
             "base_url": "https://api.openai.com/v1",
-            "model_name": "gpt-4o-mini"
+            "model_name": "gpt-4o-mini",
         }
         llm = create_llm_instance(config)
         result = await llm("Say hello!")
