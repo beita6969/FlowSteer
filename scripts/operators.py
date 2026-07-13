@@ -1844,11 +1844,9 @@ class SQLGenerator(Operator):
                 f"  instruction: {instruction[:100] if instruction else 'None'}"
             )  # v19
 
-        data: SQLGenerateOp = await self._fill_node(
-            op_class=SQLGenerateOp, prompt=problem
-        )
+        data = await self._fill_node(op_class=SQLGenerateOp, prompt=problem)
 
-        sql, db = data.sql, data.database
+        sql, db = data["sql"], data["database"]
         output = self._execute_query(sql, db)
 
         return {"sql": sql, "output": str(output)}
