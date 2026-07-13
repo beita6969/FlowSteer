@@ -293,6 +293,8 @@ solution: {solution}
 
 If you are more than 95 percent confident that the final answer is incorrect, set review_result to false and give feedback explaining the error. Otherwise, set review_result to true.
 
+NOTE: For sql task, the output is plain data query and this is CORRECT behavior. Only set the review_result to false if the output is consider not feasible for asked question.
+
 Respond in XML format:
 <review_result>
 true or false
