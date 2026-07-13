@@ -55,14 +55,14 @@ class TestFlowSteerAgent(unittest.TestCase):
         self.dataloader = LocalDataloader(data_path=Path("data/eval/humaneval.jsonl"))
 
     def test_build_workflow(self):
-        # input = FlowSteerInput(
-        #     problem="Đếm số lượng đơn hàng trong `northwind.db` bằng bảng `Order Details`",
-        #     problem_type="sql",
-        #     ground_truth="6000",
-        #     source="",
-        #     meta=TaskMeta(),
-        # )
-        input = self.dataloader.load()[0]
+        input = FlowSteerInput(
+            problem="Đếm số lượng đơn hàng trong `northwind.db` bằng bảng `Order Details`",
+            problem_type="sql",
+            ground_truth="6000",
+            source="",
+            meta=TaskMeta(),
+        )
+        # input = self.dataloader.load()[0]
         results = self.agent.build_workflow(input)
         print(asdict(results))
 
