@@ -6,12 +6,12 @@ from pathlib import Path
 from eval_only import create_vllm_generate_fn, load_config
 from flowsteervnptai.dataloader.local_dataloader import LocalDataloader
 from flowsteervnptai.entity.examples_manager import ExamplesManager
+from flowsteervnptai.entity.flowsteer_input import FlowSteerInput, TaskMeta
 from flowsteervnptai.entity.operators_manager import OperatorsManager
 from flowsteervnptai.entity.problems_manager import ProblemsManager
 from flowsteervnptai.flowsteer_agent import FlowSteerAgent
 from flowsteervnptai.prompting.prompt_builder import PromptBuilder, PromptConfig
 from src.aflow_executor import AFlowExecutor
-from src.interactive.prompt_templates import create_prompt_builder
 
 
 class TestFlowSteerAgent(unittest.TestCase):
@@ -55,9 +55,15 @@ class TestFlowSteerAgent(unittest.TestCase):
         self.dataloader = LocalDataloader(data_path=Path("data/train/train_12k.jsonl"))
 
     def test_build_workflow(self):
-        inputs = self.dataloader.load()
-        results = self.agent.build_workflow(inputs[0])
-        print(json.dumps(asdict(results), indent=2))
+        input = FlowSteerInput(
+            problem="Đếm số lượng đơn hàng trong `northwind.db` bằng bảng `Order Details`",
+            problem_type="sql",
+            ground_truth="6000",
+            source="",
+            meta=TaskMeta(),
+        )
+        results = self.agent.build_workflow(input)
+        print(asdict(results))
 
 
 if __name__ == "__main__":
