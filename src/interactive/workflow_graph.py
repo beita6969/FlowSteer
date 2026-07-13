@@ -17,7 +17,12 @@ DSL :
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
+
+from flowsteervnptai.entity.operators_manager import OperatorsManager
+
+ops_manager = OperatorsManager(Path("config/operators.json"))
 
 
 class NodeType(Enum):
@@ -29,23 +34,7 @@ class NodeType(Enum):
     LOOP = "loop"
 
 
-VALID_OPERATORS = {
-    "Custom",
-    "AnswerGenerate",
-    "CustomCodeGenerate",
-    "Programmer",
-    "Test",
-    "Format",
-    "Review",
-    "Revise",
-    "ScEnsemble",
-    "MdEnsemble",
-    "Decompose",
-    "Verify",
-    "Plan",
-    "Aggregate",
-    "SQLGenerator",
-}
+VALID_OPERATORS = ops_manager.get_operators_names()
 
 
 @dataclass
