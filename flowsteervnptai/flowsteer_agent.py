@@ -117,6 +117,7 @@ class FlowSteerAgent:
 
             # 2. UPDATE ENVIRONMENT BASED ON AGENT'S RESPONSE
             feedback, success_list, active = env.step(response)
+            print(feedback)
             done = not active
 
             # 3. IF ENVIRONMENT HAS FOUND FINAL ANSWER:
