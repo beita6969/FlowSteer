@@ -41,7 +41,7 @@
 - Is nullable: True
 - Non null count: 8
 - Null count: 0
-- Categorical statistics: {'value_counts': {'Sweet and savory sauces, relishes, spreads, and seasonings': 1, 'Soft drinks, coffees, teas, beers, and ales': 1, 'Seaweed and fish': 1, 'Prepared meats': 1, 'Dried fruit and bean curd': 1, 'Desserts, candies, and sweet breads': 1, 'Cheeses': 1, 'Breads, crackers, pasta, and cereal': 1}}f
+- Categorical statistics: {'value_counts': {'Sweet and savory sauces, relishes, spreads, and seasonings': 1, 'Soft drinks, coffees, teas, beers, and ales': 1, 'Seaweed and fish': 1, 'Prepared meats': 1, 'Dried fruit and bean curd': 1, 'Desserts, candies, and sweet breads': 1, 'Cheeses': 1, 'Breads, crackers, pasta, and cereal': 1}}
 
 ## Table: `CustomerCustomerDemo`
 
