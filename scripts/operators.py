@@ -1828,11 +1828,7 @@ class SQLGenerator(Operator):
 
         problem = cast(dict, input)["plan"]
         analysis = _ensure_str(analysis) if analysis and analysis != "None" else "None"
-        instruction = (
-            _ensure_str(instruction)
-            if instruction
-            else "Return only SQL query without any comments nor explanations"
-        )
+        instruction = _ensure_str(instruction) if instruction else ""
 
         if OPERATOR_DEBUG:
             problem_preview = problem[:200] + "..." if len(problem) > 200 else problem
