@@ -45,19 +45,19 @@
     "name": "Revise",
     "short_description": "Fix issues",
     "usage": "USE AFTER: Review finds problems",
-    "is_solver": false
+    "is_solver": true
   },
   {
     "name": "ScEnsemble",
     "short_description": "Multiple solutions voting",
     "usage": "USE WHEN: uncertain answer, need consensus",
-    "is_solver": false
+    "is_solver": true
   },
   {
     "name": "Aggregate",
     "short_description": "Combine results",
     "usage": "USE AFTER: parallel structure to merge outputs",
-    "is_solver": false
+    "is_solver": true
   },
   {
     "name": "AnswerGenerate",
@@ -69,6 +69,6 @@
     "name": "Format",
     "short_description": "Extract concise answer",
     "usage": "USE AS: final step to extract short answer from solution",
-    "is_solver": false
+    "is_solver": true
   }
 ]

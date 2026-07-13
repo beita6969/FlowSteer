@@ -36,3 +36,6 @@ class OperatorsManager:
 
     def get_operators_names(self) -> list[str]:
         return [o.name for o in self.operators]
+
+    def get_solvers_names(self) -> list[str]:
+        return [o.name for o in self.operators if o.is_solver]

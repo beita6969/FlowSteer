@@ -19,10 +19,13 @@ Author: Claude Code
 Date: 2024-12-09
 """
 
+from pathlib import Path
 from typing import Dict, Any, Optional, List, Tuple, Callable
 from dataclasses import dataclass, field
 from enum import Enum
 import time
+
+from flowsteervnptai.entity.operators_manager import OperatorsManager
 
 from .workflow_graph import WorkflowGraph, VALID_OPERATORS
 from .action_parser import (
@@ -88,6 +91,7 @@ class InteractiveWorkflowEnv:
         finish_require_structure: bool = False,
         # Ablation: whether to pass small-model custom prompts into executor
         use_custom_prompts_in_execution: bool = True,
+        operators_manager: OperatorsManager = OperatorsManager(Path("config/operators.json"))
     ):
         """Initialize environment
 
@@ -148,6 +152,7 @@ class InteractiveWorkflowEnv:
         # Debug/observability: last accepted prompt content (sanitized)
         self.last_prompt_set: Optional[Dict[str, Any]] = None
         self.force_finish_flag: bool = False
+        self.operators_manager = operators_manager
 
     def _check_finish_constraints(self) -> Tuple[bool, str, str]:
         """Check if finish is allowed.
@@ -1908,8 +1913,7 @@ class InteractiveWorkflowEnv:
 
                 result, success = self.executor(dsl, self.problem, **call_kwargs)
                 self.last_execution_result = result
-                SOLVER_OPS = {"Custom", "Programmer", "AnswerGenerate", "Aggregate",
-                              "Format", "Revise", "ScEnsemble", "MdEnsemble"}
+                SOLVER_OPS = set(self.operators_manager.get_solvers_names())
                 stats = self.graph.get_statistics()
                 operator_list = stats.get('operator_list', [])
                 last_op = operator_list[-1] if operator_list else "unknown"
