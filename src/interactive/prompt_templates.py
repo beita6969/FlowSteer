@@ -1,5 +1,5 @@
-from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
 
 from flowsteervnptai.entity.extra_operator import ExtraOperator
 from flowsteervnptai.prompting.parsing import parse_system_prompt
@@ -12,6 +12,8 @@ class PromptConfig:
     include_constraints: bool = True
     include_current_state: bool = True
     max_history_turns: int = 5
+
+
 SYSTEM_PROMPT_TRAINING = """You are building a workflow step by step to solve the problem.
 
 In each turn, output EXACTLY ONE XML action (add/delete/modify/set_prompt/finish or a structure add).
@@ -176,7 +178,7 @@ DO NOT output:
 - "unanswerable" (this is NOT a passage-based QA task)
 
 ONLY output the letter (a/b/c/d/e) that matches your calculated answer.""",
-"sql": "This is a SQL task. CRITICAL: (1) You MUST use the SQLGenerator operator to generate executable SQL code. Plan/Custom operators only produce text descriptions, NOT code. (2) For checking code correctness, use Verify operator. Recommended workflow: SQLGenerator -> (Verify ? SQLGenerator : done) -> Format",
+    "sql": "This is a SQL task. CRITICAL: (1) You MUST use the SQLGenerator operator to generate executable SQL code. Plan/Custom operators only produce text descriptions, NOT code. (2) For checking code correctness, use Verify operator. Recommended workflow: SQLGenerator -> (Verify ? SQLGenerator : done) -> Format",
 }
 
 
@@ -202,16 +204,15 @@ HISTORY_TEMPLATE = """
 
 
 class InteractivePromptBuilder:
-
     def __init__(self, config: Optional[PromptConfig] = None):
         self.config = config or PromptConfig()
 
     def build_system_prompt(
         self,
         problem_type: str = "default",
-        extra_operators: list[ExtraOperator] | None = None,
+        extra_operators: list[ExtraOperator] = [],
     ) -> str:
-        prompt = parse_system_prompt(extra_operators)
+        prompt = parse_system_prompt(operators=extra_operators, examples_str="")
         hint = get_problem_type_hint(problem_type)
         if hint:
             return f"{prompt}\n\n{hint}"
@@ -248,17 +249,19 @@ class InteractivePromptBuilder:
 
         if last_success is not None:
             feedback = FEEDBACK_TEMPLATE.format(
-                result_preview=last_result[:800] + "..." if len(last_result) > 800 else last_result,
+                result_preview=last_result[:800] + "..."
+                if len(last_result) > 800
+                else last_result,
             )
             parts.append(feedback)
 
         if history and len(history) > 0:
-            recent = history[-self.config.max_history_turns:]
+            recent = history[-self.config.max_history_turns :]
             history_text = ""
             for h in recent:
                 history_text += f"\nTurn {h.get('turn', '?')}:\n"
                 history_text += f"  Action: {h.get('action', 'N/A')}\n"
-                result_val = h.get('result', 'N/A')
+                result_val = h.get("result", "N/A")
                 history_text += f"  Result: {str(result_val)[:100]}...\n"
             parts.append(HISTORY_TEMPLATE.format(history=history_text))
 
@@ -270,7 +273,7 @@ class InteractivePromptBuilder:
         self,
         problem: str,
         problem_type: str = "default",
-        extra_operators: list[ExtraOperator] | None = None
+        extra_operators: list[ExtraOperator] | None = None,
     ) -> str:
         system = self.build_system_prompt(problem_type, extra_operators)
         user = self.build_user_prompt(
@@ -329,7 +332,7 @@ class InteractivePromptBuilder:
                     "OPERATOR-SPECIFIC RULES (Programmer / CODE):",
                     "- You are writing an instruction for a code generation model.",
                     "- Mention required signature / entry_point if provided in Context/tests.",
-                    "- DO NOT write a step-by-step plan (\"Step 1/2/3\"); ask to implement code directly.",
+                    '- DO NOT write a step-by-step plan ("Step 1/2/3"); ask to implement code directly.',
                     "- Require: output ONLY Python code (no explanations, no markdown).",
                 ]
             elif pt == "math":
@@ -355,7 +358,8 @@ class InteractivePromptBuilder:
 
         return PROMPT_REQUEST_TEMPLATE.format(
             operator_name=operator_name,
-            operator_description=operator_description or f"A workflow operator that processes input and produces output.",
+            operator_description=operator_description
+            or f"A workflow operator that processes input and produces output.",
             context_block=(f"Context: {context}\n\n" if context else ""),
             problem=problem,
             operator_rules_block=operator_rules_block,
@@ -402,7 +406,6 @@ One action per turn. Observe feedback. Prefer Verify/Test/Review for checking. A
 
 
 class CompactPromptBuilder:
-
     def build_prompt(
         self,
         problem: str,

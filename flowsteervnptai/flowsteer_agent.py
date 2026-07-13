@@ -5,6 +5,7 @@ from flowsteervnptai.entity.extra_operator import ExtraOperator
 from flowsteervnptai.entity.flowsteer_input import CodeTaskMeta, FlowSteerInput
 from flowsteervnptai.entity.flowsteer_output import FlowSteerOutput
 from flowsteervnptai.format_utils import sanitize_feedback
+from flowsteervnptai.prompting.prompt_builder import PromptBuilder
 from src.aflow_executor import AFlowExecutor
 from src.interactive.prompt_templates import InteractivePromptBuilder
 from src.interactive.workflow_builder import create_aflow_executor_wrapper
@@ -16,7 +17,7 @@ class FlowSteerAgent:
     """Wrapper class to run inferences on input data"""
 
     aflow_executor: AFlowExecutor
-    prompt_builder: InteractivePromptBuilder
+    prompt_builder: PromptBuilder
     generate_fn: Callable
     num_workers: int
     max_rounds: int
@@ -89,7 +90,7 @@ class FlowSteerAgent:
         executor = self._create_executor(input)
         env = self._create_env(input, executor)
         prompt = self.prompt_builder.build_initial_prompt(
-            input.problem, input.problem_type, self.extra_operators
+            input.problem, input.problem_type
         )
 
         rounds_used = 0

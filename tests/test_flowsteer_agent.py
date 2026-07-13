@@ -5,7 +5,11 @@ from pathlib import Path
 
 from eval_only import create_vllm_generate_fn, load_config
 from flowsteervnptai.dataloader.local_dataloader import LocalDataloader
+from flowsteervnptai.entity.examples_manager import ExamplesManager
+from flowsteervnptai.entity.operators_manager import OperatorsManager
+from flowsteervnptai.entity.problems_manager import ProblemsManager
 from flowsteervnptai.flowsteer_agent import FlowSteerAgent
+from flowsteervnptai.prompting.prompt_builder import PromptBuilder, PromptConfig
 from src.aflow_executor import AFlowExecutor
 from src.interactive.prompt_templates import create_prompt_builder
 
@@ -19,7 +23,16 @@ class TestFlowSteerAgent(unittest.TestCase):
             timeout=int(config.get("execution_timeout", 600) or 600),
         )
         generate_fn = create_vllm_generate_fn(config)
-        prompt_builder = create_prompt_builder(compact=False)
+        examples_manager = ExamplesManager(Path("config/examples.txt"))
+        operators_manager = OperatorsManager(Path("config/operators.json"))
+        problems_manager = ProblemsManager(Path("config/problem_hints.json"))
+
+        prompt_builder = PromptBuilder(
+            config=PromptConfig(),
+            examples_manager=examples_manager,
+            operators_manager=operators_manager,
+            problems_manager=problems_manager,
+        )
         interactive_cfg = config.get("interactive_grpo", {}) or {}
         max_rounds = int(interactive_cfg.get("max_rounds", 20))
         finish_cfg = interactive_cfg.get("finish_constraints", {}) or {}
