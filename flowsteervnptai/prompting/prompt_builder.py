@@ -1,5 +1,3 @@
-
-
 from dataclasses import dataclass
 from typing import Dict, Optional
 
@@ -9,7 +7,12 @@ from flowsteervnptai.entity.examples_manager import ExamplesManager
 from flowsteervnptai.entity.operators_manager import OperatorsManager
 from flowsteervnptai.entity.problems_manager import ProblemsManager
 from flowsteervnptai.prompting.parsing import parse_system_prompt
-from flowsteervnptai.prompting.templates import FEEDBACK_TEMPLATE, HISTORY_TEMPLATE, STATE_TEMPLATE, PROMPT_REQUEST_TEMPLATE
+from flowsteervnptai.prompting.templates import (
+    FEEDBACK_TEMPLATE,
+    HISTORY_TEMPLATE,
+    PROMPT_REQUEST_TEMPLATE,
+    STATE_TEMPLATE,
+)
 
 
 @dataclass
@@ -20,6 +23,7 @@ class PromptConfig:
     include_current_state: bool = True
     max_history_turns: int = 5
 
+
 @dataclass
 class PromptBuilder:
     config: PromptConfig
@@ -27,11 +31,11 @@ class PromptBuilder:
     examples_manager: ExamplesManager
     problems_manager: ProblemsManager
 
-    def build_system_prompt(
-        self,
-        problem_type: str = "default"
-    ) -> str:
-        prompt = parse_system_prompt(self.operators_manager.operators, self.examples_manager.create_examples_str())
+    def build_system_prompt(self, problem_type: str = "default") -> str:
+        prompt = parse_system_prompt(
+            self.operators_manager.operators,
+            self.examples_manager.create_examples_str(),
+        )
         hint = self.problems_manager.get_hint(problem_type)
         if hint:
             return f"{prompt}\n\n{hint}"
@@ -68,17 +72,19 @@ class PromptBuilder:
 
         if last_success is not None:
             feedback = FEEDBACK_TEMPLATE.format(
-                result_preview=last_result[:800] + "..." if len(last_result) > 800 else last_result,
+                result_preview=last_result[:800] + "..."
+                if len(last_result) > 800
+                else last_result,
             )
             parts.append(feedback)
 
         if history and len(history) > 0:
-            recent = history[-self.config.max_history_turns:]
+            recent = history[-self.config.max_history_turns :]
             history_text = ""
             for h in recent:
                 history_text += f"\nTurn {h.get('turn', '?')}:\n"
                 history_text += f"  Action: {h.get('action', 'N/A')}\n"
-                result_val = h.get('result', 'N/A')
+                result_val = h.get("result", "N/A")
                 history_text += f"  Result: {str(result_val)[:100]}...\n"
             parts.append(HISTORY_TEMPLATE.format(history=history_text))
 
@@ -148,7 +154,7 @@ class PromptBuilder:
                     "OPERATOR-SPECIFIC RULES (Programmer / CODE):",
                     "- You are writing an instruction for a code generation model.",
                     "- Mention required signature / entry_point if provided in Context/tests.",
-                    "- DO NOT write a step-by-step plan (\"Step 1/2/3\"); ask to implement code directly.",
+                    '- DO NOT write a step-by-step plan ("Step 1/2/3"); ask to implement code directly.',
                     "- Require: output ONLY Python code (no explanations, no markdown).",
                 ]
             elif pt == "math":
@@ -174,7 +180,8 @@ class PromptBuilder:
 
         return PROMPT_REQUEST_TEMPLATE.format(
             operator_name=operator_name,
-            operator_description=operator_description or f"A workflow operator that processes input and produces output.",
+            operator_description=operator_description
+            or f"A workflow operator that processes input and produces output.",
             context_block=(f"Context: {context}\n\n" if context else ""),
             problem=problem,
             operator_rules_block=operator_rules_block,
