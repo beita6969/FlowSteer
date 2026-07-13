@@ -4,6 +4,7 @@ from typing import Callable, cast
 from flowsteervnptai.entity.extra_operator import ExtraOperator
 from flowsteervnptai.entity.flowsteer_input import CodeTaskMeta, FlowSteerInput
 from flowsteervnptai.entity.flowsteer_output import FlowSteerOutput
+from flowsteervnptai.entity.operators_manager import OperatorsManager
 from flowsteervnptai.format_utils import sanitize_feedback
 from flowsteervnptai.prompting.prompt_builder import PromptBuilder
 from src.aflow_executor import AFlowExecutor
@@ -16,6 +17,7 @@ from src.interactive.workflow_env import EnvState, InteractiveWorkflowEnv, creat
 class FlowSteerAgent:
     """Wrapper class to run inferences on input data"""
 
+    operators_manager: OperatorsManager
     aflow_executor: AFlowExecutor
     prompt_builder: PromptBuilder
     generate_fn: Callable
@@ -39,7 +41,11 @@ class FlowSteerAgent:
 
     def _create_executor(self, input: FlowSteerInput) -> Callable:
         """Create executor for environment"""
-        return create_aflow_executor_wrapper(self.aflow_executor, input.problem_type)
+        return create_aflow_executor_wrapper(
+            self.aflow_executor,
+            input.problem_type,
+            operators_manager=self.operators_manager,
+        )
 
     def _create_env(
         self, input: FlowSteerInput, executor: Callable

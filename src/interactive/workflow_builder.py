@@ -1,12 +1,14 @@
-from typing import Dict, Any, Optional, List, Tuple, Callable, Union
-from dataclasses import dataclass, field
-import time
-import copy
 import asyncio
+import copy
+import time
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
-from .workflow_graph import WorkflowGraph, VALID_OPERATORS
+from flowsteervnptai.entity.operators_manager import OperatorsManager
+
+from .action_parser import ActionParser, ActionType, ParsedAction
 from .workflow_env import InteractiveWorkflowEnv, StepResult, create_env
-from .action_parser import ActionParser, ParsedAction, ActionType
+from .workflow_graph import VALID_OPERATORS, WorkflowGraph
 
 
 @dataclass
@@ -27,10 +29,11 @@ class TurnRecord:
 class Trajectory:
     """
 
-    - 
+    -
     - Tokenaction_mask
-    - 
+    -
     """
+
     problem: str
     problem_type: str = "math"
 
@@ -103,11 +106,11 @@ class Trajectory:
 # ============================================
 # ============================================
 
+
 def create_action_mask(
-    model_token_ids: List[int],
-    feedback_token_ids: List[int]
+    model_token_ids: List[int], feedback_token_ids: List[int]
 ) -> Tuple[List[int], List[int]]:
-    """ action_mask
+    """action_mask
 
     token: mask = 1
     token: mask = 0
@@ -128,7 +131,7 @@ def merge_trajectory_masks(turns: List[TurnRecord]) -> Tuple[List[int], List[int
     """tokenmask
 
     Args:
-        turns: 
+        turns:
 
     Returns:
         (all_token_ids, all_action_masks)
@@ -149,13 +152,14 @@ def merge_trajectory_masks(turns: List[TurnRecord]) -> Tuple[List[int], List[int
 # ============================================
 # ============================================
 
+
 class InteractiveWorkflowBuilder:
     """
 
      Prompt-R1  ToolGenerationManager
-    1. 
+    1.
     2. Tokenaction_mask
-    3. 
+    3.
 
     :
     ```python
@@ -186,9 +190,9 @@ class InteractiveWorkflowBuilder:
             generate_fn:  prompt -> response
             tokenizer: tokenizer (encode/decode)
             executor: workflow (dsl, problem) -> (result, success)
-            max_rounds: 
+            max_rounds:
             execute_each_step: workflow
-            verbose: 
+            verbose:
         """
         self.generate_fn = generate_fn
         self.tokenizer = tokenizer
@@ -205,19 +209,19 @@ class InteractiveWorkflowBuilder:
         problem_type: str = "math",
         system_prompt: Optional[str] = None,
         max_rounds: Optional[int] = None,
-        **kwargs
+        **kwargs,
     ) -> Trajectory:
         """
 
         Args:
-            problem: 
-            problem_type: 
+            problem:
+            problem_type:
             system_prompt:  ()
             max_rounds:  ()
             **kwargs: executor
 
         Returns:
-            Trajectory 
+            Trajectory
         """
         env = InteractiveWorkflowEnv(
             problem=problem,
@@ -226,7 +230,9 @@ class InteractiveWorkflowBuilder:
             executor_kwargs=kwargs or None,
             max_rounds=max_rounds or self.max_rounds,
             execute_each_step=self.execute_each_step,
-            use_two_step_interaction=kwargs.get("use_two_step_interaction", True) if kwargs else True,
+            use_two_step_interaction=kwargs.get("use_two_step_interaction", True)
+            if kwargs
+            else True,
             dataset=kwargs.get("dataset", "") if kwargs else "",
             simple_feedback=kwargs.get("simple_feedback", True) if kwargs else True,
         )
@@ -245,9 +251,9 @@ class InteractiveWorkflowBuilder:
             round_idx += 1
 
             if self.verbose:
-                print(f"\n{'='*50}")
+                print(f"\n{'=' * 50}")
                 print(f"Round {round_idx}")
-                print(f"{'='*50}")
+                print(f"{'=' * 50}")
 
             if self.generate_fn is None:
                 raise ValueError("generate_fn is required for run_loop")
@@ -260,8 +266,7 @@ class InteractiveWorkflowBuilder:
             model_token_ids = []
             if self.tokenizer:
                 model_token_ids = self.tokenizer.encode(
-                    model_response,
-                    add_special_tokens=False
+                    model_response, add_special_tokens=False
                 )
 
             feedback, success_list, active = env.step(model_response)
@@ -274,8 +279,7 @@ class InteractiveWorkflowBuilder:
             feedback_token_ids = []
             if self.tokenizer:
                 feedback_token_ids = self.tokenizer.encode(
-                    feedback,
-                    add_special_tokens=False
+                    feedback, add_special_tokens=False
                 )
 
             action = self.parser.parse(model_response)
@@ -310,14 +314,14 @@ class InteractiveWorkflowBuilder:
         )
 
         if self.verbose:
-            print(f"\n{'='*50}")
+            print(f"\n{'=' * 50}")
             print(f"Trajectory completed:")
             print(f"  Rounds: {trajectory.total_rounds}")
             print(f"  Final DSL: {trajectory.final_dsl}")
             print(f"  Model tokens: {trajectory.total_model_tokens}")
             print(f"  Feedback tokens: {trajectory.total_feedback_tokens}")
             print(f"  Duration: {trajectory.get_duration():.2f}s")
-            print(f"{'='*50}")
+            print(f"{'=' * 50}")
 
         return trajectory
 
@@ -327,7 +331,7 @@ class InteractiveWorkflowBuilder:
         problem_type: str = "math",
         system_prompt: Optional[str] = None,
         max_rounds: Optional[int] = None,
-        **kwargs
+        **kwargs,
     ) -> Trajectory:
         """run_loop (async executor)"""
         env = InteractiveWorkflowEnv(
@@ -336,7 +340,9 @@ class InteractiveWorkflowBuilder:
             executor=None,
             max_rounds=max_rounds or self.max_rounds,
             execute_each_step=False,
-            use_two_step_interaction=kwargs.get("use_two_step_interaction", True) if kwargs else True,
+            use_two_step_interaction=kwargs.get("use_two_step_interaction", True)
+            if kwargs
+            else True,
             dataset=kwargs.get("dataset", "") if kwargs else "",
             simple_feedback=kwargs.get("simple_feedback", True) if kwargs else True,
         )
@@ -361,8 +367,7 @@ class InteractiveWorkflowBuilder:
             model_token_ids = []
             if self.tokenizer:
                 model_token_ids = self.tokenizer.encode(
-                    model_response,
-                    add_special_tokens=False
+                    model_response, add_special_tokens=False
                 )
 
             feedback, success_list, active = env.step(model_response)
@@ -384,8 +389,7 @@ class InteractiveWorkflowBuilder:
             feedback_token_ids = []
             if self.tokenizer:
                 feedback_token_ids = self.tokenizer.encode(
-                    feedback,
-                    add_special_tokens=False
+                    feedback, add_special_tokens=False
                 )
 
             action = self.parser.parse(model_response)
@@ -423,6 +427,7 @@ class InteractiveWorkflowBuilder:
 # ============================================
 # ============================================
 
+
 class BatchWorkflowBuilder:
     """
 
@@ -443,8 +448,8 @@ class BatchWorkflowBuilder:
             generate_fn:  List[prompt] -> List[response]
             tokenizer: tokenizer
             executor: workflow
-            max_rounds: 
-            execute_each_step: 
+            max_rounds:
+            execute_each_step:
         """
         self.generate_fn = generate_fn
         self.tokenizer = tokenizer
@@ -465,11 +470,11 @@ class BatchWorkflowBuilder:
         """
 
         Args:
-            problems: 
-            problem_types: 
-            system_prompts: 
+            problems:
+            problem_types:
+            system_prompts:
             use_two_step_interaction: False
-            datasets: 
+            datasets:
             simple_feedback: feedbackTrue
 
         Returns:
@@ -524,8 +529,7 @@ class BatchWorkflowBuilder:
                 model_token_ids = []
                 if self.tokenizer:
                     model_token_ids = self.tokenizer.encode(
-                        model_response,
-                        add_special_tokens=False
+                        model_response, add_special_tokens=False
                     )
 
                 feedback, success_list, active = env.step(model_response)
@@ -534,8 +538,7 @@ class BatchWorkflowBuilder:
                 feedback_token_ids = []
                 if self.tokenizer:
                     feedback_token_ids = self.tokenizer.encode(
-                        feedback,
-                        add_special_tokens=False
+                        feedback, add_special_tokens=False
                     )
 
                 action = self.parser.parse(model_response)
@@ -554,8 +557,11 @@ class BatchWorkflowBuilder:
                 trajectory.add_turn(turn)
 
                 current_prompts[global_idx] = (
-                    current_prompts[global_idx] + "\n" +
-                    model_response + "\n" + feedback
+                    current_prompts[global_idx]
+                    + "\n"
+                    + model_response
+                    + "\n"
+                    + feedback
                 )
 
                 active_mask[global_idx] = active
@@ -575,39 +581,48 @@ class BatchWorkflowBuilder:
 # ============================================
 # ============================================
 
+
 def create_aflow_executor_wrapper(
     aflow_executor,
-    problem_type: str = "math"
+    problem_type: str = "math",
+    operators_manager: OperatorsManager | None = None,
 ) -> Callable[[str, str], Tuple[str, bool]]:
-    """ AFlowExecutor 
+    """AFlowExecutor
 
-     AFlowExecutor.execute_workflow()  (dsl, problem, prompts) -> (result, success) 
+     AFlowExecutor.execute_workflow()  (dsl, problem, prompts) -> (result, success)
 
-    🔧  custom_prompts 
+    🔧  custom_prompts
 
     Args:
-        aflow_executor: AFlowExecutor 
-        problem_type: 
+        aflow_executor: AFlowExecutor
+        problem_type:
 
     Returns:
         executor
     """
-    try:
-        from ..vllm_workflow_generator import WorkflowCodeGenerator
-    except ImportError:
-        from src.vllm_workflow_generator import WorkflowCodeGenerator
+    from flowsteervnptai.workflow.workflow_code_generator_v2 import (
+        WorkflowCodeGeneratorV2,
+    )
+    from src.vllm_workflow_generator import WorkflowCodeGenerator
 
-    code_generator = WorkflowCodeGenerator(problem_type=problem_type)
+    if operators_manager is None:
+        code_generator = WorkflowCodeGenerator(problem_type=problem_type)
+    else:
+        code_generator = WorkflowCodeGeneratorV2(
+            operators_manager=operators_manager, problem_type=problem_type
+        )
     # Node-level incremental cache: {node_id: (input_hash, raw_result)}
     # Lives for the lifetime of this executor wrapper (one env/problem).
     node_cache: Dict[str, Any] = {}
 
-    def executor_fn(dsl: str, problem: str, prompts: dict = None, **exec_kwargs) -> Tuple[str, bool]:
+    def executor_fn(
+        dsl: str, problem: str, prompts: dict = None, **exec_kwargs
+    ) -> Tuple[str, bool]:
         """DSL
 
         Args:
-            dsl: DSL 
-            problem: 
+            dsl: DSL
+            problem:
             prompts:  custom_prompts {node_id: {"operator": str, "prompt": str}}
             **exec_kwargs:  code  entry_point/test
         """
@@ -623,7 +638,11 @@ def create_aflow_executor_wrapper(
                         node_cache.pop(cached_id, None)
 
             if prompts:
-                workflow_code = code_generator._generate_workflow_code_with_custom_prompts(dsl, prompts)
+                workflow_code = (
+                    code_generator._generate_workflow_code_with_custom_prompts(
+                        dsl, prompts
+                    )
+                )
                 is_valid = True
                 gen_error = None
                 print(f"  🔧  custom_prompts  ({len(prompts)} prompts)")
@@ -650,13 +669,14 @@ def create_aflow_executor_wrapper(
 
             if loop_running:
                 import concurrent.futures
+
                 exec_timeout = int(getattr(aflow_executor, "timeout", 300) or 300)
                 with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
                     future = pool.submit(
                         asyncio.run,
                         aflow_executor.execute_workflow(
                             workflow_code, problem, problem_type, **aflow_kwargs
-                        )
+                        ),
                     )
                     # Align thread waiting timeout with executor timeout (plus small overhead margin).
                     result, cost, metadata = future.result(timeout=exec_timeout + 15)
@@ -667,31 +687,37 @@ def create_aflow_executor_wrapper(
                     )
                 )
 
-            if metadata and metadata.get('programmer_code'):
+            if metadata and metadata.get("programmer_code"):
                 if isinstance(result, dict):
-                    result['code'] = metadata['programmer_code']
+                    result["code"] = metadata["programmer_code"]
                 else:
-                    result = {'output': str(result), 'code': metadata['programmer_code']}
+                    result = {
+                        "output": str(result),
+                        "code": metadata["programmer_code"],
+                    }
                 print(f"  📦 CodeCache: metadataprogrammer_code")
                 return result, True
             elif isinstance(result, dict):
                 return result, True
             elif isinstance(result, str):
                 return result, True
-            elif 'is_correct_DISABLED' in str(result):
-                if 'is_correct' in result:
-                    if 'answer' in result and result['answer']:
-                        answer = str(result['answer'])
+            elif "is_correct_DISABLED" in str(result):
+                if "is_correct" in result:
+                    if "answer" in result and result["answer"]:
+                        answer = str(result["answer"])
                         print(f"  ✅ OperatorOutput:  Verify  answer: {answer[:50]}...")
                     else:
-                        answer = f"[VERIFY_OUTPUT] is_correct={result.get('is_correct')}"
+                        answer = (
+                            f"[VERIFY_OUTPUT] is_correct={result.get('is_correct')}"
+                        )
                         print(f"  ⚠️ OperatorOutput: Verify  answer ")
-                elif 'review_result' in result:
+                elif "review_result" in result:
                     import re
-                    feedback = result.get('feedback', '')
+
+                    feedback = result.get("feedback", "")
                     answer_patterns = [
-                        r'(?:the\s+)?(?:correct\s+)?answer\s+(?:is|should\s+be|=)\s*[:\s]*([^\.,\n]+)',
-                        r'expected\s+(?:output|result|answer)\s*[:\s]*([^\.,\n]+)',
+                        r"(?:the\s+)?(?:correct\s+)?answer\s+(?:is|should\s+be|=)\s*[:\s]*([^\.,\n]+)",
+                        r"expected\s+(?:output|result|answer)\s*[:\s]*([^\.,\n]+)",
                     ]
                     extracted = None
                     for pattern in answer_patterns:
@@ -701,24 +727,26 @@ def create_aflow_executor_wrapper(
                             break
                     if extracted:
                         answer = extracted
-                        print(f"  ✅ OperatorOutput:  Review feedback : {answer[:50]}...")
+                        print(
+                            f"  ✅ OperatorOutput:  Review feedback : {answer[:50]}..."
+                        )
                     else:
                         answer = f"[REVIEW_OUTPUT] result={result.get('review_result')}"
                         print(f"  ⚠️ OperatorOutput: Review ")
-                elif 'result' in result and 'solution' in result:
-                    if result.get('result') == True:
+                elif "result" in result and "solution" in result:
+                    if result.get("result") == True:
                         answer = f"[TEST_PASSED] solution available"
                     else:
                         answer = f"[TEST_FAILED] {str(result)[:100]}"
                     print(f"  ⚠️ OperatorOutput: Test operator : {answer[:50]}...")
-                elif 'output' in result and result['output']:
-                    answer = str(result['output'])
-                elif 'response' in result and result['response']:
-                    answer = str(result['response'])
-                elif 'answer' in result:
-                    answer = str(result['answer'])
-                elif 'solution' in result:
-                    answer = str(result['solution'])
+                elif "output" in result and result["output"]:
+                    answer = str(result["output"])
+                elif "response" in result and result["response"]:
+                    answer = str(result["response"])
+                elif "answer" in result:
+                    answer = str(result["answer"])
+                elif "solution" in result:
+                    answer = str(result["solution"])
                 else:
                     answer = str(result)
             else:
@@ -735,6 +763,7 @@ def create_aflow_executor_wrapper(
 # ============================================
 # ============================================
 
+
 def create_builder(
     generate_fn: Optional[Callable] = None,
     tokenizer: Optional[Any] = None,
@@ -748,17 +777,17 @@ def create_builder(
     """
 
     Args:
-        generate_fn: 
+        generate_fn:
         tokenizer: tokenizer
         executor:  ()
         aflow_executor: AFlowExecutor ()
-        problem_type: 
-        max_rounds: 
-        execute_each_step: 
-        verbose: 
+        problem_type:
+        max_rounds:
+        execute_each_step:
+        verbose:
 
     Returns:
-        InteractiveWorkflowBuilder 
+        InteractiveWorkflowBuilder
     """
     if aflow_executor is not None and executor is None:
         executor = create_aflow_executor_wrapper(aflow_executor, problem_type)
@@ -828,7 +857,9 @@ if __name__ == "__main__":
     print(f"tokens: {trajectory.total_feedback_tokens}")
     print(f"Action mask: {len(trajectory.action_mask)}")
     print(f"  tokens (mask=1): {sum(trajectory.action_mask)}")
-    print(f"  tokens (mask=0): {len(trajectory.action_mask) - sum(trajectory.action_mask)}")
+    print(
+        f"  tokens (mask=0): {len(trajectory.action_mask) - sum(trajectory.action_mask)}"
+    )
 
     print("\n:")
     for turn in trajectory.turns:

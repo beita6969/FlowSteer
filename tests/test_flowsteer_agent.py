@@ -41,6 +41,7 @@ class TestFlowSteerAgent(unittest.TestCase):
         require_structure = finish_cfg.get("require_structure", False)
 
         self.agent = FlowSteerAgent(
+            operators_manager=operators_manager,
             aflow_executor=aflow_executor,
             generate_fn=generate_fn,
             prompt_builder=prompt_builder,
