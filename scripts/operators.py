@@ -1815,7 +1815,7 @@ class SQLGenerator(Operator):
         super().__init__(llm, name)
 
     def _execute_query(self, sql: str, database: str):
-        with sqlite3.connect(f"data/{database}") as conn:
+        with sqlite3.connect(f"env-data/{database}") as conn:
             cur = conn.execute(sql)
             rows = cur.fetchall()
         return rows
