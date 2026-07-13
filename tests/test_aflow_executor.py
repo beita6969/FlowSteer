@@ -20,9 +20,8 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
         )
         operators_manager = OperatorsManager(Path("config/operators.json"))
         self.workflow_generator = WorkflowCodeGeneratorV2(
-            operators_manager=operators_manager, problem_type="math"
+            operators_manager=operators_manager, problem_type="code"
         )
-        self.workflow_generator = WorkflowCodeGenerator(problem_type="math")
 
     async def test_execute_workflow(self):
         problem = "Write me a SQLite query to select all in `revenue` table."
@@ -30,7 +29,7 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
         # problem = "What is 2 + 2 ?"
         # problem_type = "math"
         # dsl = "Plan -> [Custom, Programmer] -> ScEnsemble -> Review ? Revise : done"
-        dsl = "Plan -> Programmer: done -> Format"
+        dsl = "Plan -> SQLGenerator -> Format"
         print(dsl)
         workflow_code, _, _ = self.workflow_generator.generate(dsl)
         print(workflow_code)
