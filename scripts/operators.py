@@ -1847,6 +1847,7 @@ class SQLGenerator(Operator):
         import json
 
         data = await self.llm(instruction + "\n" + problem)
+        print("=== LLM RESPONSE ===")
         print(data)
         data = json.loads(data)
         sql, db = data["sql"], data["database"]
