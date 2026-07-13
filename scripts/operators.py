@@ -13,7 +13,7 @@ import signal
 import sys
 import traceback
 from collections import Counter
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, cast
 
 from tenacity import retry, stop_after_attempt, wait_fixed
 
@@ -1821,14 +1821,13 @@ class SQLGenerator(Operator):
         v19:  instruction  Qwen  custom_prompt
         """
         print("=== SQLGenerator input ===")
-        print(input)
-        problem = _ensure_str(input)
-        print(problem)
+
+        problem = cast(dict, input)["plan"]
         analysis = _ensure_str(analysis) if analysis and analysis != "None" else "None"
         instruction = (
             _ensure_str(instruction)
             if instruction
-            else "Return only SQL query without any comments nor explanation"
+            else "Return only SQL query without any comments nor explanations"
         )
 
         if OPERATOR_DEBUG:
