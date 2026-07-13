@@ -1825,13 +1825,13 @@ class SQLGenerator(Operator):
     ) -> Dict[str, str]:
         """ """
         print("=== SQLGenerator input ===")
-
+        print(input)
         problem = cast(dict, input)["plan"]
         analysis = _ensure_str(analysis) if analysis and analysis != "None" else "None"
         instruction = (
             _ensure_str(instruction)
             if instruction
-            else "Return only SQL statement without any comments nor explanation"
+            else "Return in JSON format: {'sql': SQL query, 'database': database name}"
         )
 
         if OPERATOR_DEBUG:
@@ -1843,8 +1843,12 @@ class SQLGenerator(Operator):
                 f"  instruction: {instruction[:100] if instruction else 'None'}"
             )  # v19
 
-        sql = await self.llm(instruction + "\n" + problem)
-        output = self._execute_query(sql, "northwind.db")
+        data = await self.llm(instruction + "\n" + problem)
+        import json
+
+        s = json.loads(data)
+        sql, db = s["sql"], s["database"]
+        output = self._execute_query(sql, db)
 
         return {"sql": sql, "output": str(output)}
 
