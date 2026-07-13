@@ -22,7 +22,6 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
         self.workflow_generator = WorkflowCodeGeneratorV2(
             operators_manager=operators_manager, problem_type="math"
         )
-        print(operators_manager.get_operators_names())
 
     async def test_execute_workflow(self):
         problem = "Write me a MySQL query to select all in `users` table."
