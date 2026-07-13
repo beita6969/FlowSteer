@@ -1699,6 +1699,8 @@ class WorkflowCodeGenerator:
             (code, is_valid, error)
         """
         parsed = self.parser.parse(dsl_text)
+        print("=== PARSED TEXT ===")
+        print(parsed)
 
         if not parsed["valid"]:
             return self._get_default_code(), False, parsed["error"]
@@ -1708,6 +1710,8 @@ class WorkflowCodeGenerator:
         all_operators = set()
         for stage in stages:
             all_operators.update(stage["operators"])
+        print("=== ALL OPERATORS ===")
+        print(all_operators)
 
         code = self._generate_workflow_code(stages, all_operators)
 
