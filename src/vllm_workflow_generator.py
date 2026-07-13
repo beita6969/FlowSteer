@@ -1027,7 +1027,6 @@ class WorkflowDSLParser:
         "Join": "Aggregate",
         "Collect": "Aggregate",
         "Confirm": "Verify",
-        "Check": "Verify",
         "Strategy": "Plan",
         "Think": "Plan",
         "Approach": "Plan",

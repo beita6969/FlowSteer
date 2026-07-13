@@ -1,5 +1,8 @@
 import unittest
+from pathlib import Path
 
+from flowsteervnptai.entity.operators_manager import OperatorsManager
+from flowsteervnptai.workflow.workflow_code_generator_v2 import WorkflowCodeGeneratorV2
 from src.aflow_executor import AFlowExecutor
 from src.vllm_workflow_generator import WorkflowCodeGenerator
 from train_interactive import load_config
@@ -15,7 +18,10 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
             llm_model_name=self.config.get("aflow_executor_model", "gptoss120b"),
             timeout=int(self.config.get("execution_timeout", 600) or 600),
         )
-        self.workflow_generator = WorkflowCodeGenerator(problem_type="math")
+        operators_manager = OperatorsManager(Path("config/operators.json"))
+        self.workflow_generator = WorkflowCodeGeneratorV2(
+            operators_manager=operators_manager, problem_type="math"
+        )
 
     async def test_execute_workflow(self):
         problem = "Write me a MySQL query to select all in `users` table."
