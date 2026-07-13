@@ -1811,12 +1811,11 @@ class Aggregate(Operator):
 
 
 class SQLGenerator(Operator):
-    def __init__(self, llm, database: str, name: str = "SQLGenerator"):
+    def __init__(self, llm, name: str = "SQLGenerator"):
         super().__init__(llm, name)
-        self.database = database
 
-    def _execute_query(self, sql: str):
-        with sqlite3.connect(f"data/{self.database}") as conn:
+    def _execute_query(self, sql: str, database: str):
+        with sqlite3.connect(f"data/{database}") as conn:
             cur = conn.execute(sql)
             rows = cur.fetchall()
         return rows
@@ -1824,10 +1823,7 @@ class SQLGenerator(Operator):
     async def __call__(
         self, input: str, analysis: str = "None", instruction: str = ""
     ) -> Dict[str, str]:
-        """Generate and execute code with retry logic
-
-        v19:  instruction  Qwen  custom_prompt
-        """
+        """ """
         print("=== SQLGenerator input ===")
 
         problem = cast(dict, input)["plan"]
@@ -1848,7 +1844,7 @@ class SQLGenerator(Operator):
             )  # v19
 
         sql = await self.llm(instruction + "\n" + problem)
-        output = self._execute_query(sql)
+        output = self._execute_query(sql, "northwind.db")
 
         return {"sql": sql, "output": str(output)}
 
