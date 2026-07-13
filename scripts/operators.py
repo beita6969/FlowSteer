@@ -1843,11 +1843,13 @@ class SQLGenerator(Operator):
                 f"  instruction: {instruction[:100] if instruction else 'None'}"
             )  # v19
 
-        data = await self.llm(instruction + "\n" + problem)
-        import json
+        from operator_analysis import SQLGenerateOp
 
-        s = json.loads(data)
-        sql, db = s["sql"], s["database"]
+        data: SQLGenerateOp = await self._fill_node(
+            prompt=problem, op_class=SQLGenerateOp
+        )
+
+        sql, db = data.sql, data.database
         output = self._execute_query(sql, db)
 
         return {"sql": sql, "output": str(output)}

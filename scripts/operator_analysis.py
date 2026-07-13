@@ -169,6 +169,10 @@ class SQLGenerateOp(BaseModel):
         default="", description="SQL query that correctly answers user's question."
     )
 
+    database: str = Field(
+        default="", description="Filename of the .db file for SQLite databases"
+    )
+
 
 # Export all models
 __all__ = [
