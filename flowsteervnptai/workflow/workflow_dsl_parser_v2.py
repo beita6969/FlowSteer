@@ -14,5 +14,6 @@ class WorkflowDSLParserV2(WorkflowDSLParser):
         super().__init__(debug, problem_type)
         self.operators_manager = operators_manager
         self.VALID_OPERATORS = self.operators_manager.get_operators_names()
+        print(self.VALID_OPERATORS)
         self.OPERATOR_CORRECTIONS = self.operators_manager.correction_dict()
         self.OPERATOR_SIGNATURES = self.operators_manager.get_signatures()
