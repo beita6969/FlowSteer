@@ -14,14 +14,15 @@ DSL :
 : 2024-12-09
 """
 
-from typing import Dict, List, Optional, Union, Any
+import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-import uuid
+from typing import Any, Dict, List, Optional, Union
 
 
 class NodeType(Enum):
     """"""
+
     OPERATOR = "operator"
     PARALLEL = "parallel"
     CONDITIONAL = "conditional"
@@ -29,10 +30,21 @@ class NodeType(Enum):
 
 
 VALID_OPERATORS = {
-    'Custom', 'AnswerGenerate', 'CustomCodeGenerate',
-    'Programmer', 'Test', 'Format',
-    'Review', 'Revise', 'ScEnsemble', 'MdEnsemble',
-    'Decompose', 'Verify', 'Plan', 'Aggregate'
+    "Custom",
+    "AnswerGenerate",
+    "CustomCodeGenerate",
+    "Programmer",
+    "Test",
+    "Format",
+    "Review",
+    "Revise",
+    "ScEnsemble",
+    "MdEnsemble",
+    "Decompose",
+    "Verify",
+    "Plan",
+    "Aggregate",
+    "SQLGenerator",
 }
 
 
@@ -46,13 +58,14 @@ class WorkflowNode:
     3. CONDITIONAL:  (condition , true_branch/false_branch )
     4. LOOP:  (children , loop_count )
     """
+
     id: str
     node_type: NodeType
     operator: Optional[str] = None
-    children: List['WorkflowNode'] = field(default_factory=list)
-    condition: Optional['WorkflowNode'] = None
-    true_branch: Optional['WorkflowNode'] = None
-    false_branch: Optional['WorkflowNode'] = None
+    children: List["WorkflowNode"] = field(default_factory=list)
+    condition: Optional["WorkflowNode"] = None
+    true_branch: Optional["WorkflowNode"] = None
+    false_branch: Optional["WorkflowNode"] = None
     loop_count: int = 1
     custom_prompt: Optional[str] = None
 
@@ -61,7 +74,7 @@ class WorkflowNode:
             self.id = f"node_{uuid.uuid4().hex[:8]}"
 
     def to_dsl(self) -> str:
-        """ DSL """
+        """DSL"""
         if self.node_type == NodeType.OPERATOR:
             return self.operator or ""
 
@@ -91,7 +104,7 @@ class WorkflowNode:
         return ""
 
     def get_operators(self) -> List[str]:
-        """ operator"""
+        """operator"""
         operators = []
 
         if self.node_type == NodeType.OPERATOR and self.operator:
@@ -109,14 +122,14 @@ class WorkflowNode:
 
         return operators
 
-    def clone(self) -> 'WorkflowNode':
+    def clone(self) -> "WorkflowNode":
         """"""
         new_node = WorkflowNode(
             id=f"node_{uuid.uuid4().hex[:8]}",
             node_type=self.node_type,
             operator=self.operator,
             loop_count=self.loop_count,
-            custom_prompt=self.custom_prompt
+            custom_prompt=self.custom_prompt,
         )
         new_node.children = [child.clone() for child in self.children]
         new_node.condition = self.condition.clone() if self.condition else None
@@ -129,13 +142,13 @@ class WorkflowGraph:
     """
 
     :
-    - add_operator(): 
-    - add_parallel(): 
-    - add_conditional(): 
-    - add_loop(): 
-    - remove_node(): 
-    - modify_node(): 
-    - to_dsl():  DSL 
+    - add_operator():
+    - add_parallel():
+    - add_conditional():
+    - add_loop():
+    - remove_node():
+    - modify_node():
+    - to_dsl():  DSL
     """
 
     def __init__(self):
@@ -167,11 +180,13 @@ class WorkflowGraph:
         if node.false_branch:
             self._unregister_node(node.false_branch)
 
-    def add_operator(self, operator: str, position: Optional[int] = None) -> Dict[str, Any]:
+    def add_operator(
+        self, operator: str, position: Optional[int] = None
+    ) -> Dict[str, Any]:
         """
 
         Args:
-            operator: 
+            operator:
             position:  (None )
 
         Returns:
@@ -181,13 +196,13 @@ class WorkflowGraph:
             return {
                 "success": False,
                 "node_id": None,
-                "message": f"Invalid operator: {operator}. Valid operators: {', '.join(sorted(VALID_OPERATORS))}"
+                "message": f"Invalid operator: {operator}. Valid operators: {', '.join(sorted(VALID_OPERATORS))}",
             }
 
         node = WorkflowNode(
             id=f"node_{len(self.nodes) + 1}",
             node_type=NodeType.OPERATOR,
-            operator=operator
+            operator=operator,
         )
 
         if position is None or position >= len(self.nodes):
@@ -203,33 +218,35 @@ class WorkflowGraph:
         return {
             "success": True,
             "node_id": node.id,
-            "message": f"Added {operator} {pos_desc}"
+            "message": f"Added {operator} {pos_desc}",
         }
 
-    def add_parallel(self, operators: List[str], position: Optional[int] = None) -> Dict[str, Any]:
+    def add_parallel(
+        self, operators: List[str], position: Optional[int] = None
+    ) -> Dict[str, Any]:
         """
 
         Args:
-            operators: 
-            position: 
+            operators:
+            position:
 
         Returns:
             {"success": bool, "node_id": str, "message": str}
         """
-        FORBIDDEN_IN_PARALLEL = {'ScEnsemble', 'Aggregate', 'MdEnsemble'}
+        FORBIDDEN_IN_PARALLEL = {"ScEnsemble", "Aggregate", "MdEnsemble"}
         forbidden_found = [op for op in operators if op in FORBIDDEN_IN_PARALLEL]
         if forbidden_found:
             return {
                 "success": False,
                 "node_id": None,
-                "message": f"{', '.join(forbidden_found)} cannot be inside parallel. Add them AFTER the parallel block."
+                "message": f"{', '.join(forbidden_found)} cannot be inside parallel. Add them AFTER the parallel block.",
             }
 
         if not operators or len(operators) < 2:
             return {
                 "success": False,
                 "node_id": None,
-                "message": "Parallel structure requires at least 2 operators"
+                "message": "Parallel structure requires at least 2 operators",
             }
 
         invalid_ops = [op for op in operators if op not in VALID_OPERATORS]
@@ -237,7 +254,7 @@ class WorkflowGraph:
             return {
                 "success": False,
                 "node_id": None,
-                "message": f"Invalid operators: {', '.join(invalid_ops)}"
+                "message": f"Invalid operators: {', '.join(invalid_ops)}",
             }
 
         children = []
@@ -245,14 +262,14 @@ class WorkflowGraph:
             child = WorkflowNode(
                 id=f"node_{len(self.nodes) + 1}_p{i}",
                 node_type=NodeType.OPERATOR,
-                operator=op
+                operator=op,
             )
             children.append(child)
 
         node = WorkflowNode(
             id=f"node_{len(self.nodes) + 1}",
             node_type=NodeType.PARALLEL,
-            children=children
+            children=children,
         )
 
         if position is None or position >= len(self.nodes):
@@ -265,19 +282,23 @@ class WorkflowGraph:
         return {
             "success": True,
             "node_id": node.id,
-            "message": f"Added parallel [{', '.join(operators)}]"
+            "message": f"Added parallel [{', '.join(operators)}]",
         }
 
-    def add_conditional(self, condition_op: str, true_op: str,
-                       false_op: Optional[str] = None,
-                       position: Optional[int] = None) -> Dict[str, Any]:
+    def add_conditional(
+        self,
+        condition_op: str,
+        true_op: str,
+        false_op: Optional[str] = None,
+        position: Optional[int] = None,
+    ) -> Dict[str, Any]:
         """
 
         Args:
             condition_op:  ( Review)
-            true_op: 
+            true_op:
             false_op:  (None  "done")
-            position: 
+            position:
 
         Returns:
             {"success": bool, "node_id": str, "message": str}
@@ -291,29 +312,23 @@ class WorkflowGraph:
             return {
                 "success": False,
                 "node_id": None,
-                "message": f"Invalid operators: {', '.join(invalid_ops)}"
+                "message": f"Invalid operators: {', '.join(invalid_ops)}",
             }
 
         base_id = f"node_{len(self.nodes) + 1}"
 
         condition_node = WorkflowNode(
-            id=f"{base_id}_cond",
-            node_type=NodeType.OPERATOR,
-            operator=condition_op
+            id=f"{base_id}_cond", node_type=NodeType.OPERATOR, operator=condition_op
         )
 
         true_node = WorkflowNode(
-            id=f"{base_id}_true",
-            node_type=NodeType.OPERATOR,
-            operator=true_op
+            id=f"{base_id}_true", node_type=NodeType.OPERATOR, operator=true_op
         )
 
         false_node = None
         if false_op:
             false_node = WorkflowNode(
-                id=f"{base_id}_false",
-                node_type=NodeType.OPERATOR,
-                operator=false_op
+                id=f"{base_id}_false", node_type=NodeType.OPERATOR, operator=false_op
             )
 
         node = WorkflowNode(
@@ -321,7 +336,7 @@ class WorkflowGraph:
             node_type=NodeType.CONDITIONAL,
             condition=condition_node,
             true_branch=true_node,
-            false_branch=false_node
+            false_branch=false_node,
         )
 
         if position is None or position >= len(self.nodes):
@@ -335,17 +350,18 @@ class WorkflowGraph:
         return {
             "success": True,
             "node_id": node.id,
-            "message": f"Added conditional: {condition_op} ? {true_op} : {false_desc}"
+            "message": f"Added conditional: {condition_op} ? {true_op} : {false_desc}",
         }
 
-    def add_loop(self, operators: List[str], count: int = 3,
-                 position: Optional[int] = None) -> Dict[str, Any]:
+    def add_loop(
+        self, operators: List[str], count: int = 3, position: Optional[int] = None
+    ) -> Dict[str, Any]:
         """
 
         Args:
-            operators: 
-            count: 
-            position: 
+            operators:
+            count:
+            position:
 
         Returns:
             {"success": bool, "node_id": str, "message": str}
@@ -354,14 +370,14 @@ class WorkflowGraph:
             return {
                 "success": False,
                 "node_id": None,
-                "message": "Loop requires at least 1 operator"
+                "message": "Loop requires at least 1 operator",
             }
 
         if count < 1 or count > 10:
             return {
                 "success": False,
                 "node_id": None,
-                "message": "Loop count must be between 1 and 10"
+                "message": "Loop count must be between 1 and 10",
             }
 
         invalid_ops = [op for op in operators if op not in VALID_OPERATORS]
@@ -369,7 +385,7 @@ class WorkflowGraph:
             return {
                 "success": False,
                 "node_id": None,
-                "message": f"Invalid operators: {', '.join(invalid_ops)}"
+                "message": f"Invalid operators: {', '.join(invalid_ops)}",
             }
 
         base_id = f"node_{len(self.nodes) + 1}"
@@ -377,17 +393,12 @@ class WorkflowGraph:
         children = []
         for i, op in enumerate(operators):
             child = WorkflowNode(
-                id=f"{base_id}_l{i}",
-                node_type=NodeType.OPERATOR,
-                operator=op
+                id=f"{base_id}_l{i}", node_type=NodeType.OPERATOR, operator=op
             )
             children.append(child)
 
         node = WorkflowNode(
-            id=base_id,
-            node_type=NodeType.LOOP,
-            children=children,
-            loop_count=count
+            id=base_id, node_type=NodeType.LOOP, children=children, loop_count=count
         )
 
         if position is None or position >= len(self.nodes):
@@ -405,7 +416,7 @@ class WorkflowGraph:
         return {
             "success": True,
             "node_id": node.id,
-            "message": f"Added loop: ({body_desc}) * {count}"
+            "message": f"Added loop: ({body_desc}) * {count}",
         }
 
     def remove_node(self, node_id: str) -> Dict[str, Any]:
@@ -421,50 +432,38 @@ class WorkflowGraph:
             if node.id == node_id:
                 self._unregister_node(node)
                 self.nodes.pop(i)
-                return {
-                    "success": True,
-                    "message": f"Removed node {node_id}"
-                }
+                return {"success": True, "message": f"Removed node {node_id}"}
 
         if node_id in self._node_map:
             return {
                 "success": False,
-                "message": f"Cannot remove child node {node_id}. Remove parent node instead."
+                "message": f"Cannot remove child node {node_id}. Remove parent node instead.",
             }
 
-        return {
-            "success": False,
-            "message": f"Node {node_id} not found"
-        }
+        return {"success": False, "message": f"Node {node_id} not found"}
 
     def modify_node(self, node_id: str, new_operator: str) -> Dict[str, Any]:
-        """ operator
+        """operator
 
         Args:
             node_id:  ID
-            new_operator: 
+            new_operator:
 
         Returns:
             {"success": bool, "message": str}
         """
         if new_operator not in VALID_OPERATORS:
-            return {
-                "success": False,
-                "message": f"Invalid operator: {new_operator}"
-            }
+            return {"success": False, "message": f"Invalid operator: {new_operator}"}
 
         if node_id not in self._node_map:
-            return {
-                "success": False,
-                "message": f"Node {node_id} not found"
-            }
+            return {"success": False, "message": f"Node {node_id} not found"}
 
         node = self._node_map[node_id]
 
         if node.node_type != NodeType.OPERATOR:
             return {
                 "success": False,
-                "message": f"Cannot modify non-operator node {node_id}"
+                "message": f"Cannot modify non-operator node {node_id}",
             }
 
         old_op = node.operator
@@ -472,28 +471,31 @@ class WorkflowGraph:
 
         return {
             "success": True,
-            "message": f"Modified {node_id}: {old_op} -> {new_operator}"
+            "message": f"Modified {node_id}: {old_op} -> {new_operator}",
         }
 
     def set_node_prompt(self, node_id: str, custom_prompt: str) -> Dict[str, Any]:
-        """ prompt ()
+        """prompt ()
 
         Args:
             node_id:  prompt  ID
-            custom_prompt:  prompt 
+            custom_prompt:  prompt
 
         Returns:
             {"success": bool, "node_id": str, "operator": str, "message": str}
         """
         if "PREVIOUS_ERROR" in str(custom_prompt):
-            print(f"[DEBUG] set_node_prompt: node_id={node_id}, has_error=True", flush=True)
+            print(
+                f"[DEBUG] set_node_prompt: node_id={node_id}, has_error=True",
+                flush=True,
+            )
 
         if node_id not in self._node_map:
             return {
                 "success": False,
                 "node_id": node_id,
                 "operator": None,
-                "message": f"Node {node_id} not found"
+                "message": f"Node {node_id} not found",
             }
 
         node = self._node_map[node_id]
@@ -503,7 +505,7 @@ class WorkflowGraph:
                 "success": False,
                 "node_id": node_id,
                 "operator": None,
-                "message": f"Cannot set prompt for non-operator node {node_id}"
+                "message": f"Cannot set prompt for non-operator node {node_id}",
             }
 
         node.custom_prompt = custom_prompt
@@ -512,11 +514,11 @@ class WorkflowGraph:
             "success": True,
             "node_id": node_id,
             "operator": node.operator,
-            "message": f"Set custom prompt for {node.operator} ({node_id})"
+            "message": f"Set custom prompt for {node.operator} ({node_id})",
         }
 
     def get_last_added_node_id(self) -> Optional[str]:
-        """ ID
+        """ID
 
         : ADD  ID  SET_PROMPT
 
@@ -545,11 +547,11 @@ class WorkflowGraph:
             "type": node.node_type.value,
             "operator": node.operator,
             "custom_prompt": node.custom_prompt,
-            "dsl": node.to_dsl()
+            "dsl": node.to_dsl(),
         }
 
     def get_all_prompts(self) -> Dict[str, Dict[str, str]]:
-        """ custom_prompt 
+        """custom_prompt
 
         Returns:
             {node_id: {"operator": str, "prompt": str}, ...}
@@ -559,14 +561,17 @@ class WorkflowGraph:
             if node.node_type == NodeType.OPERATOR and node.custom_prompt:
                 prompts[node_id] = {
                     "operator": node.operator,
-                    "prompt": node.custom_prompt
+                    "prompt": node.custom_prompt,
                 }
                 if "PREVIOUS_ERROR" in str(node.custom_prompt):
-                    print(f"[DEBUG] get_all_prompts: node_id={node_id}, has_error=True", flush=True)
+                    print(
+                        f"[DEBUG] get_all_prompts: node_id={node_id}, has_error=True",
+                        flush=True,
+                    )
         return prompts
 
     def to_dsl(self) -> str:
-        """ DSL 
+        """DSL
 
         Returns:
             DSL  (e.g., "Plan -> [Custom, Programmer] -> ScEnsemble -> Review ? Revise : done")
@@ -577,14 +582,14 @@ class WorkflowGraph:
         return " -> ".join(node.to_dsl() for node in self.nodes)
 
     def get_all_operators(self) -> List[str]:
-        """ operator"""
+        """operator"""
         operators = []
         for node in self.nodes:
             operators.extend(node.get_operators())
         return operators
 
     def get_unique_operators(self) -> set:
-        """ operator """
+        """operator"""
         return set(self.get_all_operators())
 
     def get_statistics(self) -> Dict[str, Any]:
@@ -621,19 +626,21 @@ class WorkflowGraph:
             "has_conditional": has_conditional or nested["conditional"],
             "has_loop": has_loop or nested["loop"],
             "node_count": len(self.nodes),
-            "dsl_length": len(self.to_dsl())
+            "dsl_length": len(self.to_dsl()),
         }
 
     def get_node_list(self) -> List[Dict[str, Any]]:
         """"""
         result = []
         for i, node in enumerate(self.nodes):
-            result.append({
-                "index": i,
-                "id": node.id,
-                "type": node.node_type.value,
-                "dsl": node.to_dsl()
-            })
+            result.append(
+                {
+                    "index": i,
+                    "id": node.id,
+                    "type": node.node_type.value,
+                    "dsl": node.to_dsl(),
+                }
+            )
         return result
 
     def clear(self) -> None:
@@ -641,7 +648,7 @@ class WorkflowGraph:
         self.nodes.clear()
         self._node_map.clear()
 
-    def clone(self) -> 'WorkflowGraph':
+    def clone(self) -> "WorkflowGraph":
         """"""
         new_graph = WorkflowGraph()
         for node in self.nodes:
@@ -667,14 +674,15 @@ class WorkflowGraph:
 # ============================================
 # ============================================
 
-def create_workflow_from_dsl(dsl: str) -> Optional[WorkflowGraph]:
-    """ DSL  WorkflowGraph ()
 
-    Note: 
+def create_workflow_from_dsl(dsl: str) -> Optional[WorkflowGraph]:
+    """DSL  WorkflowGraph ()
+
+    Note:
      DSL  vllm_workflow_generator.py  WorkflowDSLParser
 
     Args:
-        dsl: DSL 
+        dsl: DSL
 
     Returns:
         WorkflowGraph  None ()
@@ -712,8 +720,8 @@ def create_workflow_from_dsl(dsl: str) -> Optional[WorkflowGraph]:
             q_idx = part.index("?")
             c_idx = part.index(":")
             cond = part[:q_idx].strip()
-            true_op = part[q_idx+1:c_idx].strip()
-            false_op = part[c_idx+1:].strip()
+            true_op = part[q_idx + 1 : c_idx].strip()
+            false_op = part[c_idx + 1 :].strip()
             if false_op.lower() == "done":
                 false_op = None
             result = graph.add_conditional(cond, true_op, false_op)
