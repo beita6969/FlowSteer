@@ -1823,6 +1823,7 @@ class SQLGenerator(Operator):
         print("=== SQLGenerator input ===")
         print(input)
         problem = _ensure_str(input)
+        print(problem)
         analysis = _ensure_str(analysis) if analysis and analysis != "None" else "None"
         instruction = (
             _ensure_str(instruction)
