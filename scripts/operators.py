@@ -1841,7 +1841,6 @@ class SQLGenerator(Operator):
 
         sql = await self.llm(instruction + "\n" + problem)
         output = self._execute_query(sql, "northwind.db")
-        print(output)
 
         return {"sql": sql, "output": str(output)}
 
