@@ -24,15 +24,12 @@ class TestAflowExecutor(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_execute_workflow(self):
-        problem = "Write me a SQLite query to select all in `revenue` table."
+        problem = (
+            "Write me a SQLite query to count the number of customers in each country"
+        )
         problem_type = "sql"
-        # problem = "What is 2 + 2 ?"
-        # problem_type = "math"
-        # dsl = "Plan -> [Custom, Programmer] -> ScEnsemble -> Review ? Revise : done"
         dsl = "Plan -> SQLGenerator -> Format"
-        print(dsl)
         workflow_code, _, _ = self.workflow_generator.generate(dsl)
-        print(workflow_code)
         results = await self.aflow_executor.execute_workflow(
             problem=problem, problem_type=problem_type, workflow_code=workflow_code
         )

@@ -10,6 +10,7 @@ import multiprocessing
 import os
 import random
 import signal
+import sqlite3
 import sys
 import traceback
 from collections import Counter
@@ -1810,8 +1811,15 @@ class Aggregate(Operator):
 
 
 class SQLGenerator(Operator):
-    def __init__(self, llm, name: str = "SQLGenerator"):
+    def __init__(self, llm, database: str, name: str = "SQLGenerator"):
         super().__init__(llm, name)
+        self.database = database
+
+    def _execute_query(self, sql: str):
+        with sqlite3.connect(f"data/{self.database}") as conn:
+            cur = conn.execute(sql)
+            rows = cur.fetchall()
+        return rows
 
     async def __call__(
         self, input: str, analysis: str = "None", instruction: str = ""
@@ -1839,9 +1847,10 @@ class SQLGenerator(Operator):
                 f"  instruction: {instruction[:100] if instruction else 'None'}"
             )  # v19
 
-        return {
-            "code": await self.llm(instruction + "\n" + problem),
-        }
+        sql = await self.llm(instruction + "\n" + problem)
+        output = self._execute_query(sql)
+
+        return {"sql": sql, "output": str(output)}
 
 
 # Export all operators

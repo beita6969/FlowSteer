@@ -1,8 +1,6 @@
-from typing import Dict, Any
-
+from typing import Any, Dict
 
 OPERATOR_TEMPLATES: Dict[str, Dict[str, Any]] = {
-
     "Custom": {
         "name": "Custom",
         "description": "Most flexible general-purpose reasoning operator for any task requiring LLM reasoning",
@@ -11,7 +9,7 @@ OPERATOR_TEMPLATES: Dict[str, Dict[str, Any]] = {
         "use_cases": [
             "Problem analysis and understanding",
             "Intermediate reasoning steps",
-            "Any task requiring LLM reasoning"
+            "Any task requiring LLM reasoning",
         ],
         "default_prompt": """Analyze the given problem carefully and provide a clear, step-by-step solution.
 
@@ -29,20 +27,19 @@ Focus on accuracy and clarity in your response.""",
             "Can specify analysis perspective (e.g., from mathematical angle, from logical angle)",
             "Can require specific output format (e.g., bullet points, table format)",
             "Can emphasize key focus areas (e.g., pay attention to edge cases)",
-            "Can limit answer length or detail level"
+            "Can limit answer length or detail level",
         ],
         "examples": [
             {
                 "problem_type": "math",
-                "prompt": "Solve this math problem step by step. Show all calculations clearly. Double-check arithmetic operations. Present the final answer in a boxed format."
+                "prompt": "Solve this math problem step by step. Show all calculations clearly. Double-check arithmetic operations. Present the final answer in a boxed format.",
             },
             {
                 "problem_type": "qa",
-                "prompt": "Answer this question based on the given context. Extract relevant information first. Provide a concise, direct answer. If unsure, explain your reasoning."
-            }
-        ]
+                "prompt": "Answer this question based on the given context. Extract relevant information first. Provide a concise, direct answer. If unsure, explain your reasoning.",
+            },
+        ],
     },
-
     "Plan": {
         "name": "Plan",
         "description": "Create solution strategy and step planning",
@@ -51,7 +48,7 @@ Focus on accuracy and clarity in your response.""",
         "use_cases": [
             "Initial analysis of complex problems",
             "Planning for multi-step problems",
-            "Problems requiring strategy selection"
+            "Problems requiring strategy selection",
         ],
         "default_prompt": """Create a strategic plan to solve this problem.
 
@@ -66,20 +63,19 @@ Be specific and actionable - each step should be clear enough to follow.""",
             "Can specify preferred solving method (e.g., prefer algebraic approach)",
             "Can require considering multiple solutions",
             "Can emphasize efficiency (find the most concise method)",
-            "Can adjust focus based on problem type"
+            "Can adjust focus based on problem type",
         ],
         "examples": [
             {
                 "problem_type": "math",
-                "prompt": "Plan the solution for this math problem. Consider: Is this algebraic, geometric, or combinatorial? What formulas might apply? Plan 3-5 clear steps to the solution."
+                "prompt": "Plan the solution for this math problem. Consider: Is this algebraic, geometric, or combinatorial? What formulas might apply? Plan 3-5 clear steps to the solution.",
             },
             {
                 "problem_type": "code",
-                "prompt": "Plan the algorithm for this coding problem. Identify: input/output format, edge cases, time complexity requirements. Outline the main logic steps."
-            }
-        ]
+                "prompt": "Plan the algorithm for this coding problem. Identify: input/output format, edge cases, time complexity requirements. Outline the main logic steps.",
+            },
+        ],
     },
-
     "Programmer": {
         "name": "Programmer",
         "description": "Write and execute Python code. MATH tasks use solve() to return calculation results; CODE tasks match the given function signature",
@@ -89,7 +85,7 @@ Be specific and actionable - each step should be clear enough to follow.""",
             "MATH: Math problems requiring precise calculation - use solve() function",
             "MATH: Complex numerical and symbolic computation",
             "CODE: HumanEval/MBPP code generation - match the given function signature",
-            "CODE: Code tasks requiring test verification"
+            "CODE: Code tasks requiring test verification",
         ],
         "default_prompt": """Write Python code to solve this problem.
 
@@ -118,20 +114,19 @@ IMPORTANT - COMPLETE ANSWER RULES (CompleteAnswer/CompleteAnswer):
             "Can specify using specific library (e.g., use sympy for symbolic computation)",
             "Can require specific precision (e.g., keep 4 decimal places)",
             "Can specify algorithm type (e.g., use dynamic programming)",
-            "Can emphasize efficiency requirements"
+            "Can emphasize efficiency requirements",
         ],
         "examples": [
             {
                 "problem_type": "math",
-                "prompt": "Write Python code using sympy. Define solve() and return an EXACT value when possible: use sympy.Rational, sympy.sqrt, sympy.pi, and return str(expr.simplify()). Avoid float() unless the question asks for decimals."
+                "prompt": "Write Python code using sympy. Define solve() and return an EXACT value when possible: use sympy.Rational, sympy.sqrt, sympy.pi, and return str(expr.simplify()). Avoid float() unless the question asks for decimals.",
             },
             {
                 "problem_type": "code",
-                "prompt": "Implement the function exactly as specified in the problem signature. Focus on correctness and edge cases. Do NOT use solve() - match the given function name."
-            }
-        ]
+                "prompt": "Implement the function exactly as specified in the problem signature. Focus on correctness and edge cases. Do NOT use solve() - match the given function name.",
+            },
+        ],
     },
-
     "Review": {
         "name": "Review",
         "description": "Review solution correctness using critical thinking",
@@ -141,7 +136,7 @@ IMPORTANT - COMPLETE ANSWER RULES (CompleteAnswer/CompleteAnswer):
             "Verify calculation correctness",
             "Check reasoning logic",
             "Discover potential errors",
-            "Quality control"
+            "Quality control",
         ],
         "default_prompt": """Review this solution using critical thinking. Check each step carefully.
 
@@ -163,20 +158,19 @@ If the solution looks reasonable, return true with positive feedback.""",
             "Can specify focus areas (e.g., focus on unit conversion)",
             "Can adjust strictness level",
             "Can require checking specific error types",
-            "Can require providing improvement suggestions"
+            "Can require providing improvement suggestions",
         ],
         "examples": [
             {
                 "problem_type": "math",
-                "prompt": "Review this math solution. Verify: 1) All arithmetic is correct 2) Formulas are applied correctly 3) Units are consistent 4) Answer is in simplest form. Return review_result and detailed feedback in XML."
+                "prompt": "Review this math solution. Verify: 1) All arithmetic is correct 2) Formulas are applied correctly 3) Units are consistent 4) Answer is in simplest form. Return review_result and detailed feedback in XML.",
             },
             {
                 "problem_type": "qa",
-                "prompt": "Review this answer. Check: 1) Answer addresses the question 2) Information is accurate 3) Reasoning is sound 4) No contradictions. Return review_result and feedback in XML."
-            }
-        ]
+                "prompt": "Review this answer. Check: 1) Answer addresses the question 2) Information is accurate 3) Reasoning is sound 4) No contradictions. Return review_result and feedback in XML.",
+            },
+        ],
     },
-
     "Revise": {
         "name": "Revise",
         "description": "Revise solution based on feedback",
@@ -185,7 +179,7 @@ If the solution looks reasonable, return true with positive feedback.""",
         "use_cases": [
             "Fix errors found by Review",
             "Improve solution quality",
-            "Iterative optimization"
+            "Iterative optimization",
         ],
         "default_prompt": """Revise the solution based on the feedback provided.
 
@@ -203,20 +197,19 @@ The revised solution should be self-contained and complete.""",
             "Can specify revision focus",
             "Can require preserving specific format",
             "Can require adding more explanation",
-            "Can specify output format requirements"
+            "Can specify output format requirements",
         ],
         "examples": [
             {
                 "problem_type": "math",
-                "prompt": "Revise this math solution based on the feedback. Fix any calculation errors. Keep the overall approach if it's correct. Show the corrected steps clearly. Output in <solution> tags."
+                "prompt": "Revise this math solution based on the feedback. Fix any calculation errors. Keep the overall approach if it's correct. Show the corrected steps clearly. Output in <solution> tags.",
             },
             {
                 "problem_type": "qa",
-                "prompt": "Revise this answer based on the feedback. Address the issues mentioned. Keep the answer concise (1-5 words). Output the corrected answer in <solution> tags."
-            }
-        ]
+                "prompt": "Revise this answer based on the feedback. Address the issues mentioned. Keep the answer concise (1-5 words). Output the corrected answer in <solution> tags.",
+            },
+        ],
     },
-
     "Verify": {
         "name": "Verify",
         "description": "Independently verify answer correctness",
@@ -225,7 +218,7 @@ The revised solution should be self-contained and complete.""",
         "use_cases": [
             "Final answer verification",
             "Independent review",
-            "Cross-validation"
+            "Cross-validation",
         ],
         "default_prompt": """Independently verify if this answer is correct by recalculating step by step.
 
@@ -247,20 +240,19 @@ IMPORTANT: Show all calculation steps in verification_steps. Do not skip steps."
         "customization_hints": [
             "Can specify verification method (e.g., verify using different approach)",
             "Can require specific confidence threshold",
-            "Can emphasize specific aspects to check"
+            "Can emphasize specific aspects to check",
         ],
         "examples": [
             {
                 "problem_type": "math",
-                "prompt": "Verify this answer by recalculating from scratch. Use a different method if possible. Check: numerical accuracy, correct formula usage, proper simplification. Output verification_steps, is_correct, confidence, and the final answer in XML."
+                "prompt": "Verify this answer by recalculating from scratch. Use a different method if possible. Check: numerical accuracy, correct formula usage, proper simplification. Output verification_steps, is_correct, confidence, and the final answer in XML.",
             },
             {
                 "problem_type": "qa",
-                "prompt": "Verify this answer by re-reading the context. Check: Does it answer the question? Is the information accurate? Is it concise (1-5 words)? Output verification_steps, is_correct, confidence, and the corrected answer in XML."
-            }
-        ]
+                "prompt": "Verify this answer by re-reading the context. Check: Does it answer the question? Is the information accurate? Is it concise (1-5 words)? Output verification_steps, is_correct, confidence, and the corrected answer in XML.",
+            },
+        ],
     },
-
     "Decompose": {
         "name": "Decompose",
         "description": "Break complex problem into sub-problems for divide-and-conquer approach",
@@ -269,7 +261,7 @@ IMPORTANT: Show all calculation steps in verification_steps. Do not skip steps."
         "use_cases": [
             "Complex multi-step problems",
             "Problems requiring divide-and-conquer",
-            "Breaking down large tasks"
+            "Breaking down large tasks",
         ],
         "default_prompt": """Break down this complex problem into smaller, manageable sub-problems.
 
@@ -289,16 +281,15 @@ Output in XML format:
         "customization_hints": [
             "Can specify decomposition granularity",
             "Can require specific number of sub-problems",
-            "Can specify decomposition strategy (e.g., by steps, by components)"
+            "Can specify decomposition strategy (e.g., by steps, by components)",
         ],
         "examples": [
             {
                 "problem_type": "math",
-                "prompt": "Decompose this problem into 2-4 sequential sub-problems. Each should represent a clear calculation step. Ensure solving them in order gives the final answer."
+                "prompt": "Decompose this problem into 2-4 sequential sub-problems. Each should represent a clear calculation step. Ensure solving them in order gives the final answer.",
             }
-        ]
+        ],
     },
-
     "Aggregate": {
         "name": "Aggregate",
         "description": "Combine multiple sub-answers into final answer",
@@ -307,7 +298,7 @@ Output in XML format:
         "use_cases": [
             "Merge sub-answers from Decompose",
             "Synthesize multiple results",
-            "Final answer generation"
+            "Final answer generation",
         ],
         "default_prompt": """Select the best final answer from the given candidate sub-answers.
 
@@ -324,20 +315,19 @@ Output in XML format:
         "customization_hints": [
             "Can specify aggregation strategy",
             "Can require specific output format",
-            "Can emphasize conflict resolution method"
+            "Can emphasize conflict resolution method",
         ],
         "examples": [
             {
                 "problem_type": "math",
-                "prompt": "Select the best answer from the candidates. Do NOT re-solve. If multiple candidates give the same number, choose that. Output only the final value in <aggregated_answer>."
+                "prompt": "Select the best answer from the candidates. Do NOT re-solve. If multiple candidates give the same number, choose that. Output only the final value in <aggregated_answer>.",
             },
             {
                 "problem_type": "qa",
-                "prompt": "Select the best answer from the candidates. Do NOT re-solve. If candidates agree, use that answer. Output the concise answer span in <aggregated_answer> (1-5 words, no full sentence)."
-            }
-        ]
+                "prompt": "Select the best answer from the candidates. Do NOT re-solve. If candidates agree, use that answer. Output the concise answer span in <aggregated_answer> (1-5 words, no full sentence).",
+            },
+        ],
     },
-
     "AnswerGenerate": {
         "name": "AnswerGenerate",
         "description": "Generate answer with thinking process",
@@ -346,7 +336,7 @@ Output in XML format:
         "use_cases": [
             "Problems requiring reasoning process display",
             "Direct final answer generation",
-            "Quick solution for simple problems"
+            "Quick solution for simple problems",
         ],
         "default_prompt": """Solve this problem step by step and provide the final answer.
 
@@ -366,20 +356,19 @@ IMPORTANT: Show all work in the thought section. The answer should be direct - j
         "customization_hints": [
             "Can specify thinking detail level",
             "Can require specific answer format",
-            "Can emphasize aspects to consider"
+            "Can emphasize aspects to consider",
         ],
         "examples": [
             {
                 "problem_type": "math",
-                "prompt": "Think through this math problem step by step. Show all calculations in <thought>. Give only the final numerical answer in <answer> - no units or explanation, just the number."
+                "prompt": "Think through this math problem step by step. Show all calculations in <thought>. Give only the final numerical answer in <answer> - no units or explanation, just the number.",
             },
             {
                 "problem_type": "qa",
-                "prompt": "Answer this question. In <thought>, analyze the question and relevant information. In <answer>, provide a direct, concise answer - ideally one word or short phrase."
-            }
-        ]
+                "prompt": "Answer this question. In <thought>, analyze the question and relevant information. In <answer>, provide a direct, concise answer - ideally one word or short phrase.",
+            },
+        ],
     },
-
     "Format": {
         "name": "Format",
         "description": "Extract concise final answer from solution",
@@ -388,7 +377,7 @@ IMPORTANT: Show all work in the thought section. The answer should be direct - j
         "use_cases": [
             "Extract answer from long solution",
             "Standardize answer format",
-            "Final output processing"
+            "Final output processing",
         ],
         "default_prompt": """Extract a short, concise final answer from this solution.
 
@@ -412,20 +401,19 @@ The output should be directly usable as the final answer.""",
         "customization_hints": [
             "Can specify answer format (number, fraction, percentage, etc.)",
             "Can specify precision requirements",
-            "Can require specific units or format"
+            "Can require specific units or format",
         ],
         "examples": [
             {
                 "problem_type": "math",
-                "prompt": "Extract the final answer only. Preserve exact forms: keep fractions as a/b, keep sqrt/pi symbolic. Output just the final answer span with no extra words."
+                "prompt": "Extract the final answer only. Preserve exact forms: keep fractions as a/b, keep sqrt/pi symbolic. Output just the final answer span with no extra words.",
             },
             {
                 "problem_type": "qa",
-                "prompt": "Extract the answer in the most concise form possible. For names, output just the name. For yes/no, output just yes or no."
-            }
-        ]
+                "prompt": "Extract the answer in the most concise form possible. For names, output just the name. For yes/no, output just yes or no.",
+            },
+        ],
     },
-
     "ScEnsemble": {
         "name": "ScEnsemble",
         "description": "Self-consistency ensemble - select most consistent answer from multiple solutions",
@@ -434,7 +422,7 @@ The output should be directly usable as the final answer.""",
         "use_cases": [
             "Selection after parallel structure",
             "Multi-solution voting",
-            "Improve answer reliability"
+            "Improve answer reliability",
         ],
         "default_prompt": """Select the most consistent and reliable answer from the given solutions.
 
@@ -448,20 +436,19 @@ Choose the solution that is most likely to be correct based on consistency and q
         "customization_hints": [
             "Can specify selection criteria (consistency, detail level, confidence)",
             "Can require explaining selection reason",
-            "Can set consistency threshold"
+            "Can set consistency threshold",
         ],
         "examples": [
             {
                 "problem_type": "math",
-                "prompt": "Compare the solutions and select the one with correct calculations. Prioritize: 1) Numerical accuracy 2) Complete reasoning 3) Proper format. Output the letter of the best solution."
+                "prompt": "Compare the solutions and select the one with correct calculations. Prioritize: 1) Numerical accuracy 2) Complete reasoning 3) Proper format. Output the letter of the best solution.",
             },
             {
                 "problem_type": "qa",
-                "prompt": "Compare the answers and select the most consistent one. Prioritize: 1) Accuracy with the context 2) Conciseness (1-5 words) 3) Direct answer to the question. Output the letter of the best solution."
-            }
-        ]
+                "prompt": "Compare the answers and select the most consistent one. Prioritize: 1) Accuracy with the context 2) Conciseness (1-5 words) 3) Direct answer to the question. Output the letter of the best solution.",
+            },
+        ],
     },
-
     "MdEnsemble": {
         "name": "MdEnsemble",
         "description": "Multi-dimensional ensemble - multiple voting rounds to select best solution",
@@ -469,7 +456,7 @@ Choose the solution that is most likely to be correct based on consistency and q
         "output": "solution (selected best solution)",
         "use_cases": [
             "High-reliability selection",
-            "Important answers requiring multiple verification"
+            "Important answers requiring multiple verification",
         ],
         "default_prompt": """Evaluate these solutions and select the best one.
 
@@ -482,20 +469,19 @@ Select the solution that best meets all criteria.""",
         "customization_hints": [
             "Can adjust evaluation dimension weights",
             "Can add specific evaluation criteria",
-            "Can require stricter evaluation"
+            "Can require stricter evaluation",
         ],
         "examples": [
             {
                 "problem_type": "math",
-                "prompt": "Evaluate solutions by: 1) Calculation correctness 2) Reasoning completeness 3) Answer format. Select the best one."
+                "prompt": "Evaluate solutions by: 1) Calculation correctness 2) Reasoning completeness 3) Answer format. Select the best one.",
             },
             {
                 "problem_type": "qa",
-                "prompt": "Evaluate answers by: 1) Factual accuracy 2) Relevance to question 3) Conciseness (1-5 words). Select the best one."
-            }
-        ]
+                "prompt": "Evaluate answers by: 1) Factual accuracy 2) Relevance to question 3) Conciseness (1-5 words). Select the best one.",
+            },
+        ],
     },
-
     "Test": {
         "name": "Test",
         "description": "Test code and reflect on errors",
@@ -504,7 +490,7 @@ Select the solution that best meets all criteria.""",
         "use_cases": [
             "Code verification",
             "Automatic testing and fixing",
-            "Code-type problems"
+            "Code-type problems",
         ],
         "default_prompt": """Test this code solution and fix any errors.
 
@@ -518,10 +504,10 @@ Ensure the code is correct and handles all cases properly.""",
         "customization_hints": [
             "Can specify edge cases to test",
             "Can require specific testing strategy",
-            "Can specify error handling requirements"
+            "Can specify error handling requirements",
         ],
-        "examples": []
-    }
+        "examples": [],
+    },
 }
 
 
@@ -546,14 +532,14 @@ def get_operator_template(operator_name: str) -> Dict[str, Any]:
         "use_cases": ["General use"],
         "default_prompt": f"""Use the {operator_name} operator to process this input.
 Follow the operator's standard behavior and output format.""",
-        "customization_hints": [
-            "Can customize this operator's behavior as needed"
-        ],
-        "examples": []
+        "customization_hints": ["Can customize this operator's behavior as needed"],
+        "examples": [],
     }
 
 
-def format_prompt_guidance(operator_name: str, problem_preview: str = "", problem_type: str = "") -> str:
+def format_prompt_guidance(
+    operator_name: str, problem_preview: str = "", problem_type: str = ""
+) -> str:
     """Format prompt customization guidance for model
 
     Args:
@@ -576,7 +562,9 @@ def format_prompt_guidance(operator_name: str, problem_preview: str = "", proble
     # Problem-type-specific guidance (important for code vs math).
     if operator_name == "Programmer":
         if pt == "code":
-            template["default_prompt"] = """Write correct, minimal Python code for the given task.
+            template[
+                "default_prompt"
+            ] = """Write correct, minimal Python code for the given task.
 
 Rules:
 1) Follow the REQUIRED signature shown in the problem EXACTLY (function/class name and parameters).
@@ -593,7 +581,9 @@ Rules:
             ]
         elif pt == "math":
             # Keep math-oriented solve() guidance (Programmer is used as calculator).
-            template["default_prompt"] = """Write Python code to compute the exact answer for this math problem.
+            template[
+                "default_prompt"
+            ] = """Write Python code to compute the exact answer for this math problem.
 
 Rules:
 1) Prefer a pure function style; if no signature is given, define solve() and RETURN the final value.
@@ -606,7 +596,6 @@ Rules:
                 "Emphasize using solve() function and RETURN the result",
                 "If symbolic computation needed, suggest using sympy and converting to numerical value",
             ]
-
 
     elif operator_name == "Plan":
         if pt == "math":
@@ -708,7 +697,9 @@ Rules:
         # QA task strict short answer constraint: reduce cases where answer is correct but marked wrong due to verbose/irregular output
         if pt == "qa":
             if operator_name == "Custom":
-                template["default_prompt"] = """First, check if this question is answerable from the passage:
+                template[
+                    "default_prompt"
+                ] = """First, check if this question is answerable from the passage:
 1. Verify the question's premise matches the passage (numbers, names, dates, events)
 2. If the passage lacks required info or premise mismatches, output "unanswerable"
 3. If answerable, COPY the exact answer span from the passage (no paraphrase, no truncation)
@@ -721,7 +712,9 @@ Return ONLY the exact span or "unanswerable".
                     "Output only the span itself, no explanation",
                 ]
             elif operator_name == "Verify":
-                template["default_prompt"] = """Verify whether the proposed answer is correct.
+                template[
+                    "default_prompt"
+                ] = """Verify whether the proposed answer is correct.
 
 CRITICAL OUTPUT RULES (QA):
 - In <answer>, output ONLY the exact answer span from the passage.
@@ -756,18 +749,18 @@ CRITICAL OUTPUT RULES (QA):
 
     lines.append("")
     lines.append("### Use Cases")
-    for use_case in template.get('use_cases', []):
+    for use_case in template.get("use_cases", []):
         lines.append(f"- {use_case}")
 
     lines.append("")
     lines.append("### Default Prompt Template")
     lines.append("```")
-    lines.append(template['default_prompt'])
+    lines.append(template["default_prompt"])
     lines.append("```")
 
     lines.append("")
     lines.append("### Customization Tips")
-    for hint in template.get('customization_hints', []):
+    for hint in template.get("customization_hints", []):
         lines.append(f"- {hint}")
 
     if problem_preview:
@@ -777,14 +770,14 @@ CRITICAL OUTPUT RULES (QA):
         lines.append("")
         lines.append("Consider how to customize the prompt for THIS specific problem.")
 
-    examples = template.get('examples', [])
+    examples = template.get("examples", [])
     if examples:
         lines.append("")
         lines.append("### Example Customizations")
         for i, ex in enumerate(examples, 1):
             lines.append(f"**Example {i}** ({ex.get('problem_type', 'general')}):")
             lines.append(f"```")
-            lines.append(ex.get('prompt', ''))
+            lines.append(ex.get("prompt", ""))
             lines.append(f"```")
 
     lines.append("")
@@ -796,8 +789,4 @@ CRITICAL OUTPUT RULES (QA):
 
 
 # Export
-__all__ = [
-    'OPERATOR_TEMPLATES',
-    'get_operator_template',
-    'format_prompt_guidance'
-]
+__all__ = ["OPERATOR_TEMPLATES", "get_operator_template", "format_prompt_guidance"]
