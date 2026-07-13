@@ -1,0 +1,151 @@
+[
+  {
+    "name": "Programmer",
+    "short_description": "Write & EXECUTE Python code",
+    "usage": "USE FOR: ALL code tasks (MATH calculation, CODE generation). For MATH: use solve(). For CODE: match the given function signature!",
+    "is_solver": true,
+    "signature": {
+      "inputs": ["problem", "analysis"],
+      "output": "output",
+      "output_type": "str"
+    }
+  },
+  {
+    "name": "Plan",
+    "short_description": "Create solution strategy",
+    "usage": "USE AS: first step for complex problems",
+    "is_solver": false,
+    "signature": {
+      "inputs": ["problem"],
+      "output": "plan",
+      "output_type": "str"
+    }
+  },
+  {
+    "name": "Custom",
+    "short_description": "Natural language reasoning",
+    "usage": "USE FOR: QA, analysis, explanations",
+    "is_solver": true,
+    "signature": {
+      "inputs": ["input", "instruction"],
+      "output": "response",
+      "output_type": "str"
+    }
+  },
+  {
+    "name": "Decompose",
+    "short_description": "Break into sub-problems",
+    "usage": "USE WHEN: problem has multiple parts",
+    "is_solver": false,
+    "signature": {
+      "inputs": ["problem"],
+      "output": "sub_problems",
+      "output_type": "str",
+      "produces_list": true
+    }
+  },
+  {
+    "name": "Test",
+    "short_description": "Run test cases (CODE tasks ONLY)",
+    "usage": "USE AFTER: Programmer. For math/QA, use Verify instead.",
+    "is_solver": false,
+    "signature": {
+      "inputs": ["problem", "solution", "entry_point", "test"],
+      "output": "solution",
+      "output_type": "str",
+      "has_result": true
+    }
+  },
+  {
+    "name": "Review",
+    "short_description": "Evaluate quality",
+    "usage": "USE WHEN: result seems uncertain or needs critique",
+    "is_solver": false,
+    "signature": {
+      "inputs": ["problem", "solution"],
+      "output": "output",
+      "output_type": "str",
+      "has_result": true
+    }
+  },
+  {
+    "name": "Verify",
+    "short_description": "Double-check result",
+    "usage": "USE WHEN: no code to Test, need logic verification",
+    "is_solver": false,
+    "signature": {
+      "inputs": ["problem", "answer"],
+      "output": "answer",
+      "output_type": "str",
+      "has_result": true
+    }
+  },
+  {
+    "name": "Revise",
+    "short_description": "Fix issues",
+    "usage": "USE AFTER: Review finds problems",
+    "is_solver": true,
+    "signature": {
+      "inputs": ["problem", "solution", "feedback"],
+      "output": "solution",
+      "output_type": "str"
+    }
+  },
+  {
+    "name": "ScEnsemble",
+    "short_description": "Multiple solutions voting",
+    "usage": "USE WHEN: uncertain answer, need consensus",
+    "is_solver": true,
+    "signature": {
+      "inputs": ["solutions", "problem"],
+      "output": "response",
+      "output_type": "str",
+      "accepts_list": true
+    }
+  },
+  {
+    "name": "Aggregate",
+    "short_description": "Combine results",
+    "usage": "USE AFTER: parallel structure to merge outputs",
+    "is_solver": true,
+    "signature": {
+      "inputs": ["problem", "sub_answers"],
+      "output": "aggregated_answer",
+      "output_type": "str",
+      "accepts_list": true
+    }
+  },
+  {
+    "name": "AnswerGenerate",
+    "short_description": "Format final answer",
+    "usage": "USE WHEN: need specific output format",
+    "is_solver": true,
+    "signature": {
+      "inputs": ["input"],
+      "output": "answer",
+      "output_type": "str"
+    }
+  },
+  {
+    "name": "Format",
+    "short_description": "Extract concise answer",
+    "usage": "USE AS: final step to extract short answer from solution",
+    "is_solver": true,
+    "signature": {
+      "inputs": ["problem", "solution"],
+      "output": "solution",
+      "output_type": "str"
+    }
+  },
+  {
+    "name": "SQLGenerator",
+    "short_description": "Generate SQL code to query data",
+    "usage": "USE WHEN: need to get data from SQL databases",
+    "is_solver": true,
+    "signature": {
+      "inputs": ["problem"],
+      "output": "SQL query",
+      "output_type": "str"
+    }
+  }
+]

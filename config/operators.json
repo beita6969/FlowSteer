@@ -1,16 +1,5 @@
 [
   {
-    "name": "Programmer",
-    "short_description": "Write & EXECUTE Python code",
-    "usage": "USE FOR: ALL code tasks (MATH calculation, CODE generation). For MATH: use solve(). For CODE: match the given function signature!",
-    "is_solver": true,
-    "signature": {
-      "inputs": ["problem", "analysis"],
-      "output": "output",
-      "output_type": "str"
-    }
-  },
-  {
     "name": "Plan",
     "short_description": "Create solution strategy",
     "usage": "USE AS: first step for complex problems",
@@ -18,17 +7,6 @@
     "signature": {
       "inputs": ["problem"],
       "output": "plan",
-      "output_type": "str"
-    }
-  },
-  {
-    "name": "Custom",
-    "short_description": "Natural language reasoning",
-    "usage": "USE FOR: QA, analysis, explanations",
-    "is_solver": true,
-    "signature": {
-      "inputs": ["input", "instruction"],
-      "output": "response",
       "output_type": "str"
     }
   },
@@ -42,18 +20,6 @@
       "output": "sub_problems",
       "output_type": "str",
       "produces_list": true
-    }
-  },
-  {
-    "name": "Test",
-    "short_description": "Run test cases (CODE tasks ONLY)",
-    "usage": "USE AFTER: Programmer. For math/QA, use Verify instead.",
-    "is_solver": false,
-    "signature": {
-      "inputs": ["problem", "solution", "entry_point", "test"],
-      "output": "solution",
-      "output_type": "str",
-      "has_result": true
     }
   },
   {
