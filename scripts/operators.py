@@ -1831,7 +1831,7 @@ class SQLGenerator(Operator):
         instruction = (
             _ensure_str(instruction)
             if instruction
-            else "Return in JSON format: {'sql': SQL query, 'database': database name}"
+            else "Return plain JSON output in the following: {'sql': SQL query, 'database': database name}. DO NOT add any comments nor explanation"
         )
 
         if OPERATOR_DEBUG:
