@@ -1834,7 +1834,7 @@ class SQLGenerator(Operator):
             if instruction
             else 'Return plain JSON output in the following: {"sql": SQL query, "database": database name}. DO NOT add any comments nor explanation'
         )
-        instruction += "You MUST return plain JSON output in the following format: {'sql': SQL query, 'database': database name}. DO NOT add any comments nor explanation"
+        instruction += 'You MUST return plain JSON output in the following format: {"sql": SQL query, "database": database name}. DO NOT add any comments nor explanation'
 
         if OPERATOR_DEBUG:
             problem_preview = problem[:200] + "..." if len(problem) > 200 else problem
