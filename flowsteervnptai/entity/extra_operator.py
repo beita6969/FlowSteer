@@ -13,6 +13,7 @@ class ExtraOperator:
     short_description: str
     usage: str
     is_solver: bool
+    is_checker: bool
     signature: OperatorSignature
 
     def make_system_description(self) -> str:

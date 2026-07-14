@@ -4,6 +4,7 @@
     "short_description": "Write & EXECUTE Python code",
     "usage": "USE FOR: ALL code tasks (MATH calculation, CODE generation). For MATH: use solve(). For CODE: match the given function signature!",
     "is_solver": true,
+    "is_checker": false,
     "signature": {
       "inputs": ["problem", "analysis"],
       "output": "output",
@@ -15,6 +16,7 @@
     "short_description": "Create solution strategy",
     "usage": "USE AS: first step for complex problems",
     "is_solver": false,
+    "is_checker": false,
     "signature": {
       "inputs": ["problem"],
       "output": "plan",
@@ -26,6 +28,7 @@
     "short_description": "Natural language reasoning",
     "usage": "USE FOR: QA, analysis, explanations",
     "is_solver": true,
+    "is_checker": false,
     "signature": {
       "inputs": ["input", "instruction"],
       "output": "response",
@@ -37,6 +40,7 @@
     "short_description": "Break into sub-problems",
     "usage": "USE WHEN: problem has multiple parts",
     "is_solver": false,
+    "is_checker": false,
     "signature": {
       "inputs": ["problem"],
       "output": "sub_problems",
@@ -49,6 +53,7 @@
     "short_description": "Run test cases (CODE tasks ONLY)",
     "usage": "USE AFTER: Programmer. For math/QA, use Verify instead.",
     "is_solver": false,
+    "is_checker": true,
     "signature": {
       "inputs": ["problem", "solution", "entry_point", "test"],
       "output": "solution",
@@ -61,6 +66,7 @@
     "short_description": "Evaluate quality",
     "usage": "USE WHEN: result seems uncertain or needs critique",
     "is_solver": false,
+    "is_checker": true,
     "signature": {
       "inputs": ["problem", "solution"],
       "output": "output",
@@ -73,6 +79,7 @@
     "short_description": "Double-check result",
     "usage": "USE WHEN: no code to Test, need logic verification",
     "is_solver": false,
+    "is_checker": true,
     "signature": {
       "inputs": ["problem", "answer"],
       "output": "answer",
@@ -85,6 +92,7 @@
     "short_description": "Fix issues",
     "usage": "USE AFTER: Review finds problems",
     "is_solver": true,
+    "is_checker": false,
     "signature": {
       "inputs": ["problem", "solution", "feedback"],
       "output": "solution",
@@ -96,6 +104,7 @@
     "short_description": "Multiple solutions voting",
     "usage": "USE WHEN: uncertain answer, need consensus",
     "is_solver": true,
+    "is_checker": false,
     "signature": {
       "inputs": ["solutions", "problem"],
       "output": "response",
@@ -108,6 +117,7 @@
     "short_description": "Combine results",
     "usage": "USE AFTER: parallel structure to merge outputs",
     "is_solver": true,
+    "is_checker": false,
     "signature": {
       "inputs": ["problem", "sub_answers"],
       "output": "aggregated_answer",
@@ -120,6 +130,7 @@
     "short_description": "Format final answer",
     "usage": "USE WHEN: need specific output format",
     "is_solver": true,
+    "is_checker": false,
     "signature": {
       "inputs": ["input"],
       "output": "answer",
@@ -131,6 +142,7 @@
     "short_description": "Extract concise answer",
     "usage": "USE AS: final step to extract short answer from solution",
     "is_solver": true,
+    "is_checker": false,
     "signature": {
       "inputs": ["problem", "solution"],
       "output": "solution",
@@ -142,6 +154,7 @@
     "short_description": "Generate SQL code to query data",
     "usage": "USE WHEN: need to get data from SQL databases",
     "is_solver": true,
+    "is_checker": false,
     "signature": {
       "inputs": ["problem"],
       "output": "SQL query",

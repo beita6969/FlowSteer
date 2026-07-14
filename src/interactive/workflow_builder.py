@@ -1,14 +1,12 @@
 import asyncio
-import copy
 import time
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from flowsteervnptai.entity.operators_manager import OperatorsManager
 
-from .action_parser import ActionParser, ActionType, ParsedAction
-from .workflow_env import InteractiveWorkflowEnv, StepResult, create_env
-from .workflow_graph import VALID_OPERATORS, WorkflowGraph
+from .action_parser import ActionParser
+from .workflow_env import InteractiveWorkflowEnv
 
 
 @dataclass
@@ -301,7 +299,7 @@ class InteractiveWorkflowBuilder:
 
             if not active:
                 if self.verbose:
-                    print(f"\n[Loop ended] Reason: active=False")
+                    print("\n[Loop ended] Reason: active=False")
                 break
 
         trajectory.all_token_ids, trajectory.action_mask = merge_trajectory_masks(
@@ -315,7 +313,7 @@ class InteractiveWorkflowBuilder:
 
         if self.verbose:
             print(f"\n{'=' * 50}")
-            print(f"Trajectory completed:")
+            print("Trajectory completed:")
             print(f"  Rounds: {trajectory.total_rounds}")
             print(f"  Final DSL: {trajectory.final_dsl}")
             print(f"  Model tokens: {trajectory.total_model_tokens}")
@@ -695,7 +693,7 @@ def create_aflow_executor_wrapper(
                         "output": str(result),
                         "code": metadata["programmer_code"],
                     }
-                print(f"  📦 CodeCache: metadataprogrammer_code")
+                print("  📦 CodeCache: metadataprogrammer_code")
                 return result, True
             elif isinstance(result, dict):
                 return result, True
@@ -710,7 +708,7 @@ def create_aflow_executor_wrapper(
                         answer = (
                             f"[VERIFY_OUTPUT] is_correct={result.get('is_correct')}"
                         )
-                        print(f"  ⚠️ OperatorOutput: Verify  answer ")
+                        print("  ⚠️ OperatorOutput: Verify  answer ")
                 elif "review_result" in result:
                     import re
 
@@ -732,10 +730,10 @@ def create_aflow_executor_wrapper(
                         )
                     else:
                         answer = f"[REVIEW_OUTPUT] result={result.get('review_result')}"
-                        print(f"  ⚠️ OperatorOutput: Review ")
+                        print("  ⚠️ OperatorOutput: Review ")
                 elif "result" in result and "solution" in result:
                     if result.get("result") == True:
-                        answer = f"[TEST_PASSED] solution available"
+                        answer = "[TEST_PASSED] solution available"
                     else:
                         answer = f"[TEST_FAILED] {str(result)[:100]}"
                     print(f"  ⚠️ OperatorOutput: Test operator : {answer[:50]}...")

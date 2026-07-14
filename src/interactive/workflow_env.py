@@ -29,7 +29,7 @@ from flowsteervnptai.entity.operators_manager import OperatorsManager
 from .action_parser import ActionParser, ActionType, ParsedAction, StructureType
 from .operator_descriptions import format_prompt_guidance
 from .prompt_templates import get_problem_type_hint
-from .workflow_graph import VALID_OPERATORS, WorkflowGraph
+from .workflow_graph import WorkflowGraph
 from .workflow_memory import WorkflowMemory
 
 
@@ -104,6 +104,7 @@ class InteractiveWorkflowEnv:
             execute_each_step: Whether to execute workflow at each step
             parser: Action parser
         """
+        self.operators_manager = operators_manager
         self.problem = problem
         self.problem_type = str(problem_type or "math")
         self.executor = executor
@@ -129,7 +130,7 @@ class InteractiveWorkflowEnv:
         self.finish_min_total_operators = max(0, int(finish_min_total_operators))
         self.finish_require_checker = bool(finish_require_checker)
         self.finish_require_structure = bool(finish_require_structure)
-        self.finish_checker_ops = {"Verify", "Test", "Review"}
+        self.finish_checker_ops = set(self.operators_manager.get_checkers_names())
         # Code task: if official test provided, force Test operator before finish (avoid only using Review/Verify without actually running tests)
         self.finish_require_test = bool(
             str(self.executor_kwargs.get("test", "") or "").strip()
@@ -138,17 +139,9 @@ class InteractiveWorkflowEnv:
             f"[DEBUG] finish_require_test={self.finish_require_test}, executor_kwargs keys={list(self.executor_kwargs.keys())}",
             flush=True,
         )
-        # "Solving/producing answer" operators (Plan/Decompose only produce intermediate structure, not counted as solver)
-        self.finish_solver_ops = {
-            "Custom",
-            "Programmer",
-            "AnswerGenerate",
-            "Aggregate",
-            "Revise",
-        }
 
         # State
-        self.graph = WorkflowGraph()
+        self.graph = WorkflowGraph(self.operators_manager)
         self.round_count = 0
         self.history: List[Dict[str, Any]] = []  # Interaction history
         self.is_finished = False
@@ -181,7 +174,9 @@ class InteractiveWorkflowEnv:
         # Debug/observability: last accepted prompt content (sanitized)
         self.last_prompt_set: Optional[Dict[str, Any]] = None
         self.force_finish_flag: bool = False
-        self.operators_manager = operators_manager
+
+        # "Solving/producing answer" operators (Plan/Decompose only produce intermediate structure, not counted as solver)
+        self.finish_solver_ops = set(self.operators_manager.get_solvers_names())
 
     def _check_finish_constraints(self) -> Tuple[bool, str, str]:
         """Check if finish is allowed.
@@ -1480,13 +1475,12 @@ class InteractiveWorkflowEnv:
                 statistics=self.graph.get_statistics(),
             )
 
-        # Verify operator is valid (VALID_OPERATORS imported from workflow_graph at top of file)
-        if operator_name not in VALID_OPERATORS:
+        if operator_name not in set(self.operators_manager.get_operators_names()):
             return StepResult(
                 feedback=self._format_feedback(
                     success=False,
                     message=f"Invalid operator: {operator_name}",
-                    hint=f"Valid operators: {', '.join(VALID_OPERATORS)}",
+                    hint=f"Valid operators: {', '.join(set(self.operators_manager.get_operators_names()))}",
                 ),
                 success_list=[False],
                 active=True,
@@ -1837,7 +1831,7 @@ class InteractiveWorkflowEnv:
                     "[DECISION]: Decide whether to continue improving the workflow or finish if the result answers the problem."
                 )
 
-            solver_ops = {"Programmer", "AnswerGenerate", "Custom"}
+            solver_ops = self.finish_checker_ops
             has_solver = bool(solver_ops & set(all_operators))
             has_format = "Format" in all_operators
             problem_type = getattr(self, "problem_type", "qa")
@@ -2754,17 +2748,7 @@ Operators: {stats["total_operators"]} total, {stats["unique_types"]} unique type
         # Build operator descriptions (only for available operators)
         op_descriptions = []
         op_desc_map = {
-            "Programmer": "Execute Python code (MATH: use solve(); CODE: match function signature)",
-            "Plan": "Create solution strategy (often useful early)",
-            "Custom": "Natural language reasoning (QA, analysis, explanations)",
-            "Decompose": "Break into sub-problems (for multi-part problems)",
-            "Test": "Run test cases (after code generation)",
-            "Review": "Evaluate quality (when uncertain)",
-            "Verify": "Double-check logic (when no code to test)",
-            "Revise": "Fix issues (after Review/Verify finds problems)",
-            "ScEnsemble": "Vote among solutions (for consensus)",
-            "Aggregate": "Merge parallel outputs",
-            "AnswerGenerate": "Format final answer",
+            o.name: o.short_description for o in self.operators_manager.operators
         }
         for op in sorted(available_ops):
             if op in op_desc_map:
@@ -2863,7 +2847,7 @@ Example 4 - Code task with test loop (5 ops):
 <action>finish</action><answer>def func(): ...</answer>
 
 ## Rules (MUST follow)
-- Build workflows with 5+ operators and at least one structure
+- Build workflows with 3+ operators and at least one structure
 - Output ONLY XML tags, nothing else after the action
 - ONE action per turn
 - NO markdown code blocks
@@ -2887,7 +2871,9 @@ Example 4 - Code task with test loop (5 ops):
 
     def _get_available_operators(self) -> set:
         """Get available operators (excluding disabled ones) (MultiChoice)"""
-        return VALID_OPERATORS - self.disabled_operators
+        return (
+            set(self.operators_manager.get_operators_names()) - self.disabled_operators
+        )
 
     def batch_step(
         self, raw_responses: List[str]

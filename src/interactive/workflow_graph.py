@@ -22,8 +22,6 @@ from typing import Any, Dict, List, Optional, Union
 
 from flowsteervnptai.entity.operators_manager import OperatorsManager
 
-ops_manager = OperatorsManager(Path("config/operators.json"))
-
 
 class NodeType(Enum):
     """"""
@@ -32,9 +30,6 @@ class NodeType(Enum):
     PARALLEL = "parallel"
     CONDITIONAL = "conditional"
     LOOP = "loop"
-
-
-VALID_OPERATORS = ops_manager.get_operators_names()
 
 
 @dataclass
@@ -140,9 +135,15 @@ class WorkflowGraph:
     - to_dsl():  DSL
     """
 
-    def __init__(self):
+    def __init__(
+        self,
+        operators_manager: OperatorsManager = OperatorsManager(
+            Path("config/operators.json")
+        ),
+    ):
         self.nodes: List[WorkflowNode] = []
         self._node_map: Dict[str, WorkflowNode] = {}
+        self.operators_manager = operators_manager
 
     def _register_node(self, node: WorkflowNode) -> None:
         """"""
@@ -181,11 +182,11 @@ class WorkflowGraph:
         Returns:
             {"success": bool, "node_id": str, "message": str}
         """
-        if operator not in VALID_OPERATORS:
+        if operator not in set(self.operators_manager.get_operators_names()):
             return {
                 "success": False,
                 "node_id": None,
-                "message": f"Invalid operator: {operator}. Valid operators: {', '.join(sorted(VALID_OPERATORS))}",
+                "message": f"Invalid operator: {operator}. Valid operators: {', '.join(sorted(set(self.operators_manager.get_operators_names())))}",
             }
 
         node = WorkflowNode(
@@ -238,7 +239,11 @@ class WorkflowGraph:
                 "message": "Parallel structure requires at least 2 operators",
             }
 
-        invalid_ops = [op for op in operators if op not in VALID_OPERATORS]
+        invalid_ops = [
+            op
+            for op in operators
+            if op not in set(self.operators_manager.get_operators_names())
+        ]
         if invalid_ops:
             return {
                 "success": False,
@@ -296,7 +301,11 @@ class WorkflowGraph:
         if false_op:
             ops_to_check.append(false_op)
 
-        invalid_ops = [op for op in ops_to_check if op not in VALID_OPERATORS]
+        invalid_ops = [
+            op
+            for op in ops_to_check
+            if op not in set(self.operators_manager.get_operators_names())
+        ]
         if invalid_ops:
             return {
                 "success": False,
@@ -369,7 +378,11 @@ class WorkflowGraph:
                 "message": "Loop count must be between 1 and 10",
             }
 
-        invalid_ops = [op for op in operators if op not in VALID_OPERATORS]
+        invalid_ops = [
+            op
+            for op in operators
+            if op not in set(self.operators_manager.get_operators_names())
+        ]
         if invalid_ops:
             return {
                 "success": False,
@@ -441,7 +454,7 @@ class WorkflowGraph:
         Returns:
             {"success": bool, "message": str}
         """
-        if new_operator not in VALID_OPERATORS:
+        if new_operator not in set(self.operators_manager.get_operators_names()):
             return {"success": False, "message": f"Invalid operator: {new_operator}"}
 
         if node_id not in self._node_map:
@@ -716,7 +729,7 @@ def create_workflow_from_dsl(dsl: str) -> Optional[WorkflowGraph]:
             result = graph.add_conditional(cond, true_op, false_op)
             if not result["success"]:
                 return None
-        elif part in VALID_OPERATORS:
+        elif part in set(self.operators_manager.get_operators_names()):
             result = graph.add_operator(part)
             if not result["success"]:
                 return None

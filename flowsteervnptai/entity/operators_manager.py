@@ -22,11 +22,13 @@ class OperatorsManager:
                     short_description=d["short_description"],
                     usage=d["usage"],
                     is_solver=d["is_solver"],
+                    is_checker=d["is_checker"],
                     signature=OperatorSignature(**d["signature"]),
                 )
                 for d in data
             ]
-        except Exception:
+        except Exception as e:
+            print(e)
             self.operators: list[ExtraOperator] = []
 
     def add_operators(self, operators: list[ExtraOperator]):
@@ -40,6 +42,9 @@ class OperatorsManager:
 
     def get_solvers_names(self) -> list[str]:
         return [o.name for o in self.operators if o.is_solver]
+
+    def get_checkers_names(self) -> list[str]:
+        return [o.name for o in self.operators if o.is_checker]
 
     def get_signatures(self) -> dict[str, dict]:
         return {op.name: asdict(op.signature) for op in self.operators}
